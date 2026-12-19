@@ -1,0 +1,3948 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>皇家賭場大廳 | Royal Casino Web</title>
+  <style>
+:root {
+  --bg-deep: #090d16;
+  --bg-surface: #111827;
+  --bg-card: rgba(17, 25, 40, 0.85);
+  --bg-felt: radial-gradient(circle at top, #123c2d 0%, #0b261d 65%, #071913 100%);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-gold: rgba(245, 196, 81, 0.4);
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --gold: #f5c451;
+  --gold-strong: #eab308;
+  --green: #34d399;
+  --red: #f87171;
+  --cyan: #38bdf8;
+  --blue: #60a5fa;
+  --warn: #fbbf24;
+  --radius: 14px;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select {
+  touch-action: manipulation;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", Roboto, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 0;
+}
+.orb-1 {
+  width: 420px;
+  height: 420px;
+  background: #10b981;
+  top: -120px;
+  left: -80px;
+}
+.orb-2 {
+  width: 460px;
+  height: 460px;
+  background: #f59e0b;
+  bottom: -140px;
+  right: -100px;
+}
+
+/* ==================== TOP HUD ==================== */
+.top-hud {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  background: rgba(9, 13, 22, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.game-badge {
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.stat-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==================== LAYOUT & COMMON ==================== */
+.app-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+.view {
+  display: none;
+  animation: fadeIn 0.22s ease;
+}
+.view.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hidden {
+  display: none !important;
+}
+
+.green { color: var(--green); }
+.red { color: var(--red); }
+.gold { color: var(--gold); }
+.cyan { color: var(--cyan); }
+.muted { color: var(--muted); }
+.small { font-size: 0.82rem; }
+
+.panel-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+.view-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+
+.toolbar-info {
+  display: flex;
+  gap: 16px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.toolbar-info strong {
+  color: var(--text);
+}
+
+/* ==================== BUTTONS & INPUTS ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.09);
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+.btn-lg { padding: 12px 22px; font-size: 1rem; }
+.btn-block { width: 100%; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+}
+.btn-gold {
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #111827;
+}
+.btn-success {
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  color: #fff;
+}
+.btn-secondary {
+  background: #374151;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+.btn-info {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #082f49;
+}
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: #fff;
+}
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border);
+}
+
+input[type="number"],
+select {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+}
+input[type="number"]:focus,
+select:focus {
+  border-color: var(--gold);
+}
+
+.input-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.input-group input {
+  flex: 1;
+  min-width: 100px;
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chip-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: rgba(245, 196, 81, 0.1);
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.chip-btn:hover {
+  background: rgba(245, 196, 81, 0.25);
+}
+
+.status-banner {
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-align: center;
+  margin: 12px 0;
+  border: 1px solid transparent;
+}
+.tone-win {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+.tone-lose {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+.tone-warn {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+.tone-info {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+}
+
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.1);
+}
+.pill-green { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+.pill-red { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+.pill-warn { background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+.pill-blue { background: rgba(59, 130, 246, 0.25); color: #93c5fd; }
+.pill-gold { background: rgba(245, 196, 81, 0.25); color: var(--gold); }
+
+/* ==================== LOBBY ==================== */
+.lobby-hero {
+  text-align: center;
+  max-width: 720px;
+  margin: 12px auto 32px;
+}
+.hero-kicker {
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+.lobby-hero h1 {
+  font-size: 2.35rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, #fff 0%, #fde68a 60%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.lobby-hero p {
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.game-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+  box-shadow: var(--shadow);
+}
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-gold);
+}
+
+.game-card-icon {
+  font-size: 2.6rem;
+  margin-bottom: 14px;
+}
+.game-card-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  color: var(--gold);
+  background: rgba(245, 196, 81, 0.12);
+  border: 1px solid rgba(245, 196, 81, 0.28);
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.game-card h2 {
+  font-size: 1.35rem;
+  margin-bottom: 8px;
+}
+.game-card p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+}
+.game-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.lobby-bottom-bar {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+}
+.account-summary {
+  display: flex;
+  gap: 20px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.account-summary strong {
+  color: var(--text);
+}
+
+/* ==================== BLACKJACK ==================== */
+.casino-table {
+  background: var(--bg-felt);
+  border: 2px solid rgba(245, 196, 81, 0.28);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.table-zone,
+.player-hand-box {
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.player-hands-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.player-hand-box.active-hand {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.25);
+}
+
+.zone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.zone-title {
+  font-weight: 700;
+}
+.score-badge {
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.cards-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 112px;
+  align-items: center;
+}
+.empty-hint {
+  color: var(--muted);
+  font-size: 0.92rem;
+  justify-content: center;
+}
+
+.playing-card {
+  width: 76px;
+  height: 108px;
+  border-radius: 10px;
+  background: #f9fafb;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  user-select: none;
+  animation: dealCard 0.22s ease;
+}
+@keyframes dealCard {
+  from { opacity: 0; transform: translateY(-10px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.playing-card.red { color: #dc2626; }
+.playing-card.black { color: #111827; }
+
+.card-corner {
+  position: absolute;
+  font-size: 0.78rem;
+  line-height: 1.05;
+  text-align: center;
+}
+.card-corner.top { top: 6px; left: 7px; }
+.card-corner.bottom { bottom: 6px; right: 7px; transform: rotate(180deg); }
+.card-center { font-size: 1.7rem; }
+
+.playing-card.card-back {
+  background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+  border: 3px solid #f8fafc;
+}
+.card-pattern {
+  width: 82%;
+  height: 84%;
+  border-radius: 6px;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.14) 0,
+    rgba(255, 255, 255, 0.14) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.hand-result {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.table-controls {
+  background: rgba(0, 0, 0, 0.32);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bet-input-row label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.action-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ==================== MINES ==================== */
+.mines-layout {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.mines-sidebar h3 {
+  margin-bottom: 14px;
+}
+.form-group {
+  margin-bottom: 14px;
+}
+.form-group label {
+  display: block;
+  font-size: 0.88rem;
+  margin-bottom: 6px;
+}
+.form-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+}
+.form-group input[type="number"] {
+  width: 100%;
+}
+
+.mines-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.mines-live-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.mini-stat {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  text-align: center;
+}
+.mini-stat span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.mini-stat strong {
+  font-size: 0.96rem;
+}
+
+.mines-board-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 440px;
+}
+
+.mines-grid {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1 / 1;
+}
+
+.mine-cell {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, #1f2937, #111827);
+  font-size: clamp(1.1rem, 2.6vw, 1.8rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
+}
+.mine-cell:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  background: linear-gradient(145deg, #2b384c, #172030);
+}
+.mine-cell:disabled {
+  cursor: default;
+}
+
+.mine-cell.cell-gem {
+  background: linear-gradient(145deg, #065f46, #064e3b);
+  border-color: #34d399;
+  animation: popIn 0.2s ease;
+}
+.mine-cell.cell-boom {
+  background: linear-gradient(145deg, #991b1b, #7f1d1d);
+  border-color: #f87171;
+  animation: popIn 0.22s ease;
+}
+.mine-cell.cell-mine-reveal {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.84); }
+  65% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.verify-box {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.verify-box h4 {
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.verify-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  word-break: break-all;
+}
+.verify-row span { color: var(--muted); white-space: nowrap; }
+.verify-row code { color: var(--cyan); font-family: ui-monospace, monospace; }
+
+/* ==================== HORSE RACING ==================== */
+.race-settings-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+.setting-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setting-item-action {
+  flex: 0 0 auto;
+}
+.setting-item label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.race-option-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.race-opt-btn {
+  width: 112px;
+  height: 112px;
+  aspect-ratio: 1 / 1;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.race-opt-btn .opt-icon {
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+.race-opt-btn .opt-title {
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+.race-opt-btn .opt-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.race-opt-btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(245, 196, 81, 0.5);
+  transform: translateY(-2px);
+}
+.race-opt-btn.active {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(217, 119, 6, 0.22));
+  color: #fef3c7;
+  box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.22);
+}
+.race-opt-btn.active .opt-sub {
+  color: #fde68a;
+}
+
+.race-reroll-btn {
+  width: 112px;
+  height: 112px;
+}
+
+.race-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 18px;
+}
+
+.horse-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.horse-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.horse-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.horse-row.selected {
+  border-color: var(--gold);
+  background: rgba(245, 196, 81, 0.12);
+}
+
+.horse-row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.horse-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.horse-emoji { font-size: 1.35rem; }
+.horse-name { font-weight: 700; font-size: 0.95rem; }
+.horse-tags { font-size: 0.76rem; color: var(--muted); }
+.horse-odds {
+  font-weight: 800;
+  color: var(--gold);
+  font-size: 1rem;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.profile-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.profile-emoji { font-size: 2.2rem; }
+.profile-odds {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+.profile-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.profile-story {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #d1d5db;
+  font-size: 0.88rem;
+  margin-bottom: 14px;
+}
+.profile-stats h4,
+.profile-advice h4 {
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+  color: var(--cyan);
+}
+.stat-bar-row {
+  display: grid;
+  grid-template-columns: 42px 1fr 78px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 0.84rem;
+}
+.stat-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #60a5fa, #3b82f6);
+  transition: width 0.25s ease;
+}
+.stat-bar-fill.boosted {
+  background: linear-gradient(90deg, #34d399, #10b981);
+}
+.stat-bar-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-advice {
+  margin-top: 12px;
+  font-size: 0.86rem;
+  color: #fde68a;
+}
+
+.race-bet-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.race-live-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.race-boost-badge {
+  display: flex;
+  gap: 16px;
+  font-size: 0.92rem;
+}
+
+.race-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.race-lane {
+  display: grid;
+  grid-template-columns: 195px 1fr 58px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.race-lane.mine-lane {
+  background: rgba(245, 196, 81, 0.1);
+  border: 1px solid var(--border-gold);
+}
+.lane-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+.lane-rank {
+  font-weight: 800;
+  color: var(--muted);
+  width: 24px;
+}
+.lane-track {
+  position: relative;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: visible;
+}
+.lane-fill {
+  height: 100%;
+  border-radius: 999px;
+  opacity: 0.72;
+  transition: width 0.2s linear;
+}
+.lane-runner {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.25rem;
+  transition: left 0.2s linear;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+.finish-line {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: repeating-linear-gradient(0deg, #fff 0 4px, #111 4px 8px);
+  border-radius: 2px;
+}
+.lane-pct {
+  text-align: right;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.encourage-panel {
+  border-color: var(--gold);
+  background: rgba(245, 196, 81, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.encourage-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.race-podium {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.podium-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.podium-row.is-mine {
+  border: 1px solid var(--gold);
+  background: rgba(245, 196, 81, 0.12);
+}
+
+.finish-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* ==================== MODALS & TOAST ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-card {
+  width: 100%;
+  max-width: 480px;
+  background: #111827;
+  border: 1px solid var(--border-gold);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.finance-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.small-note {
+  font-size: 0.82rem;
+  margin-bottom: 14px;
+}
+.finance-action-block {
+  margin-bottom: 14px;
+}
+.finance-action-block label {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+.final-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+}
+.toast {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: #1f2937;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.toast-success { border-color: var(--green); color: #a7f3d0; }
+.toast-error { border-color: var(--red); color: #fecaca; }
+.toast-info { border-color: var(--cyan); color: #bae6fd; }
+
+/* ==================== RESPONSIVE & MOBILE ==================== */
+@media (max-width: 960px) {
+  .lobby-grid { grid-template-columns: 1fr; }
+  .mines-layout { grid-template-columns: 1fr; }
+  .mines-board-area {
+    order: -1;
+    min-height: auto;
+    padding: 14px;
+  }
+  .race-main-grid { grid-template-columns: 1fr; }
+  .hide-md { display: none; }
+}
+
+@media (max-width: 640px) {
+  .app-container {
+    padding: 14px 12px calc(70px + env(safe-area-inset-bottom));
+  }
+
+  .top-hud {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hud-left {
+    flex: 1 1 auto;
+  }
+  .brand-text {
+    font-size: 0.92rem;
+  }
+  .hud-actions {
+    gap: 6px;
+  }
+  .hud-actions .btn-sm {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    min-height: 36px;
+  }
+  .hud-stats {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .hide-sm {
+    display: none;
+  }
+  .hide-md {
+    display: flex;
+  }
+  .stat-pill {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+  }
+  .stat-label {
+    font-size: 0.68rem;
+  }
+
+  /* 避免 iOS 輸入框自動放大 */
+  input[type="number"],
+  select {
+    font-size: 16px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+  .btn-sm {
+    min-height: 36px;
+  }
+  .chip-btn {
+    padding: 7px 12px;
+    font-size: 0.84rem;
+  }
+
+  .lobby-hero {
+    margin: 4px auto 20px;
+  }
+  .lobby-hero h1 {
+    font-size: 1.75rem;
+  }
+  .game-card {
+    padding: 18px;
+  }
+
+  /* 21點手機版牌桌 */
+  .casino-table {
+    padding: 14px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+  .player-hands-wrap {
+    grid-template-columns: 1fr;
+  }
+  .cards-row {
+    min-height: 88px;
+    gap: 7px;
+  }
+  .playing-card {
+    width: 60px;
+    height: 86px;
+    border-radius: 8px;
+  }
+  .card-corner {
+    font-size: 0.68rem;
+  }
+  .card-center {
+    font-size: 1.35rem;
+  }
+  .action-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .action-panel .btn:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .input-group {
+    flex-wrap: wrap;
+  }
+  .input-group input {
+    width: 100%;
+  }
+  .input-group .btn {
+    flex: 1 1 auto;
+  }
+
+  /* 踩地雷手機版格盤 */
+  .mines-grid {
+    gap: 5px;
+    max-width: 100%;
+  }
+  .mine-cell {
+    border-radius: 7px;
+    font-size: clamp(0.95rem, 4.5vw, 1.45rem);
+  }
+  .mines-sidebar {
+    padding: 16px;
+  }
+
+  /* 賽馬手機版正方形按鍵：一排 3 顆等寬等高 */
+  .race-settings-bar {
+    gap: 14px;
+    padding: 14px;
+  }
+  .setting-item {
+    width: 100%;
+  }
+  .race-option-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .race-opt-btn {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    padding: 6px;
+  }
+  .race-opt-btn .opt-icon {
+    font-size: 1.45rem;
+  }
+  .race-opt-btn .opt-title {
+    font-size: 0.88rem;
+  }
+  .race-opt-btn .opt-sub {
+    font-size: 0.7rem;
+  }
+  .race-reroll-btn {
+    width: 100%;
+    height: 48px;
+    aspect-ratio: auto;
+    flex-direction: row;
+    gap: 8px;
+  }
+  .race-reroll-btn .opt-icon {
+    font-size: 1.15rem;
+  }
+
+  .race-lane {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .lane-pct {
+    text-align: left;
+  }
+  .encourage-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .encourage-actions .btn {
+    width: 100%;
+  }
+
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    max-width: none;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <!-- 頂部固定財務與導航欄 -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <button id="btn-home" class="brand-btn" title="返回大廳">
+        <span class="brand-icon">🎰</span>
+        <span class="brand-text">ROYAL CASINO</span>
+      </button>
+      <span id="current-game-badge" class="game-badge">大廳</span>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill">
+        <span class="stat-label">籌碼</span>
+        <span id="hud-chips" class="stat-val green">1,000</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">債務</span>
+        <span id="hud-debt" class="stat-val green">0</span>
+      </div>
+      <div class="stat-pill hide-sm">
+        <span class="stat-label">息/局</span>
+        <span id="hud-interest" class="stat-val">0</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">淨值</span>
+        <span id="hud-networth" class="stat-val green">1,000</span>
+      </div>
+      <div class="stat-pill hide-md">
+        <span class="stat-label">可貸額度</span>
+        <span id="hud-loan-limit" class="stat-val cyan">5,000</span>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-sound" class="btn btn-ghost btn-sm" title="切換音效">🔊</button>
+      <button id="btn-finance" class="btn btn-gold btn-sm">🏦 財務管理</button>
+      <button id="btn-cashout-exit" class="btn btn-danger btn-sm">📊 結算離場</button>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- ==================== 大廳 VIEW ==================== -->
+    <section id="view-lobby" class="view active">
+      <div class="lobby-hero">
+        <div class="hero-kicker">♠ ♥ ♦ ♣  CASINO ROYALE</div>
+        <h1>歡迎來到皇家賭場</h1>
+        <p>三款經典博弈遊戲整合於同一資金與借貸帳戶。謹慎管理籌碼與債務，每一局結束後若有欠款將計算 <strong>10%</strong> 利息，贏得的淨利會優先自動償還債務。</p>
+      </div>
+
+      <div class="lobby-grid">
+        <article class="game-card card-bj" data-goto="blackjack">
+          <div class="card-glow"></div>
+          <div class="game-card-icon">🃏</div>
+          <div class="game-card-body">
+            <div class="game-card-tag">6副牌・3:2 Blackjack</div>
+            <h2>21點 (Blackjack)</h2>
+            <p>支援要牌、停牌、雙倍下注、同點分牌與前兩張投降，莊家 17 點停牌。完整還原牌靴切牌洗牌機制。</p>
+          </div>
+          <div class="game-card-footer">
+            <span>最低下注 10</span>
+            <button class="btn btn-primary" data-goto="blackjack">進入牌桌 →</button>
+          </div>
+        </article>
+
+        <article class="game-card card-mines" data-goto="mines">
+          <div class="card-glow"></div>
+          <div class="game-card-icon">💣</div>
+          <div class="game-card-body">
+            <div class="game-card-tag">SHA-256 公平驗證</div>
+            <h2>踩地雷 (Mines)</h2>
+            <p>自訂 3×3 至 8×8 棋盤與地雷數量。每翻開一顆寶石倍率節節飆升，隨時見好就收兌現，或挑戰全場通關！</p>
+          </div>
+          <div class="game-card-footer">
+            <span>即時存活率計算</span>
+            <button class="btn btn-primary" data-goto="mines">進入礦區 →</button>
+          </div>
+        </article>
+
+        <article class="game-card card-race" data-goto="race">
+          <div class="card-glow"></div>
+          <div class="game-card-icon">🏇</div>
+          <div class="game-card-body">
+            <div class="game-card-tag">8匹名駒・三階段實況</div>
+            <h2>皇家賽馬場</h2>
+            <p>自訂草地/泥地/全天候與賽程距離，檢視馬匹四維能力與騎師建議。比賽途中還可兩度親自激勵你的愛駒衝刺！</p>
+          </div>
+          <div class="game-card-footer">
+            <span>動態賠率系統</span>
+            <button class="btn btn-primary" data-goto="race">進入馬場 →</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="lobby-bottom-bar">
+        <div class="account-summary">
+          <span>總借款：<strong id="lobby-borrowed">0</strong></span>
+          <span>總還款：<strong id="lobby-repaid">0</strong></span>
+        </div>
+        <button id="btn-reset-save" class="btn btn-ghost btn-sm">🔄 重置存檔 (回到 1,000 籌碼)</button>
+      </div>
+    </section>
+
+    <!-- ==================== 21點 VIEW ==================== -->
+    <section id="view-blackjack" class="view">
+      <div class="view-toolbar">
+        <button class="btn btn-ghost btn-sm back-lobby-btn">← 返回大廳</button>
+        <div class="toolbar-info">
+          <span>局數：<strong id="bj-round">0</strong></span>
+          <span>牌靴剩餘：<strong id="bj-deck-left">312</strong> 張</span>
+        </div>
+      </div>
+
+      <div class="casino-table">
+        <!-- 莊家區 -->
+        <div class="table-zone dealer-zone">
+          <div class="zone-header">
+            <span class="zone-title">🎩 莊家 (Dealer)</span>
+            <span id="bj-dealer-score" class="score-badge">點數: -</span>
+          </div>
+          <div id="bj-dealer-cards" class="cards-row empty-hint">等待發牌...</div>
+        </div>
+
+        <!-- 中央訊息 / 結算條 -->
+        <div id="bj-status-banner" class="status-banner hidden"></div>
+
+        <!-- 玩家手牌區（支援分牌多手） -->
+        <div id="bj-player-hands" class="player-hands-wrap"></div>
+
+        <!-- 控制面板 -->
+        <div class="table-controls">
+          <!-- 下注控制 -->
+          <div id="bj-bet-panel" class="bet-panel">
+            <div class="bet-input-row">
+              <label for="bj-bet-input">下注金額 (≥ 10)</label>
+              <div class="input-group">
+                <input id="bj-bet-input" type="number" inputmode="numeric" min="10" step="10" value="50" />
+                <button id="bj-deal-btn" class="btn btn-gold">發牌開始</button>
+              </div>
+            </div>
+            <div class="quick-chips" data-target="bj-bet-input">
+              <button class="chip-btn" data-amt="10">10</button>
+              <button class="chip-btn" data-amt="50">50</button>
+              <button class="chip-btn" data-amt="100">100</button>
+              <button class="chip-btn" data-amt="500">500</button>
+              <button class="chip-btn" data-amt="half">1/2</button>
+              <button class="chip-btn" data-amt="all">ALL IN</button>
+            </div>
+          </div>
+
+          <!-- 回合行動按鈕 -->
+          <div id="bj-action-panel" class="action-panel hidden">
+            <button id="bj-hit-btn" class="btn btn-primary">🃏 要牌 (Hit)</button>
+            <button id="bj-stand-btn" class="btn btn-secondary">🛑 停牌 (Stand)</button>
+            <button id="bj-double-btn" class="btn btn-gold">⚡ 雙倍 (Double)</button>
+            <button id="bj-split-btn" class="btn btn-info">✂️ 分牌 (Split)</button>
+            <button id="bj-surrender-btn" class="btn btn-danger">🏳️ 投降 (Surrender)</button>
+          </div>
+
+          <!-- 結算後下一局按鈕 -->
+          <div id="bj-next-panel" class="action-panel hidden">
+            <button id="bj-next-btn" class="btn btn-gold btn-lg">再玩一局 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 踩地雷 VIEW ==================== -->
+    <section id="view-mines" class="view">
+      <div class="view-toolbar">
+        <button class="btn btn-ghost btn-sm back-lobby-btn">← 返回大廳</button>
+        <div class="toolbar-info">
+          <span>局數：<strong id="mines-round">0</strong></span>
+          <span>棋盤：<strong id="mines-config-label">5×5 / 3 雷</strong></span>
+        </div>
+      </div>
+
+      <div class="mines-layout">
+        <!-- 左側設定與下注控制 -->
+        <aside class="mines-sidebar panel-box">
+          <h3>⚙️ 棋盤與下注</h3>
+
+          <div class="form-group">
+            <label for="mines-size">棋盤大小: <strong id="mines-size-val">5×5</strong></label>
+            <input id="mines-size" type="range" min="3" max="8" value="5" />
+          </div>
+
+          <div class="form-group">
+            <label for="mines-count">地雷數量: <strong id="mines-count-val">3</strong> <span class="muted" id="mines-max-label">(1-15)</span></label>
+            <input id="mines-count" type="range" min="1" max="15" value="3" />
+          </div>
+
+          <div class="form-group">
+            <label for="mines-bet-input">下注金額 (≥ 10)</label>
+            <input id="mines-bet-input" type="number" inputmode="numeric" min="10" step="10" value="50" />
+            <div class="quick-chips compact" data-target="mines-bet-input">
+              <button class="chip-btn" data-amt="10">10</button>
+              <button class="chip-btn" data-amt="50">50</button>
+              <button class="chip-btn" data-amt="100">100</button>
+              <button class="chip-btn" data-amt="500">500</button>
+              <button class="chip-btn" data-amt="all">ALL IN</button>
+            </div>
+          </div>
+
+          <div class="mines-action-stack">
+            <button id="mines-start-btn" class="btn btn-gold btn-block">💣 開始局次</button>
+            <button id="mines-cashout-btn" class="btn btn-success btn-block hidden">💰 兌現 (0)</button>
+            <button id="mines-forfeit-btn" class="btn btn-danger btn-block hidden">🏳️ 放棄本局</button>
+          </div>
+
+          <div class="mines-live-stats">
+            <div class="mini-stat">
+              <span>目前倍率</span>
+              <strong id="mines-mult" class="green">1.00x</strong>
+            </div>
+            <div class="mini-stat">
+              <span>下一格存活率</span>
+              <strong id="mines-prob" class="cyan">-</strong>
+            </div>
+            <div class="mini-stat">
+              <span>潛在獲得</span>
+              <strong id="mines-payout" class="gold">0</strong>
+            </div>
+          </div>
+
+          <div id="mines-verify-box" class="verify-box hidden">
+            <h4>🔐 公平性驗證 (SHA-256)</h4>
+            <div class="verify-row"><span>Server Seed:</span><code id="mines-server-seed">-</code></div>
+            <div class="verify-row"><span>Client Seed:</span><code id="mines-client-seed">-</code></div>
+            <div class="verify-row"><span>地雷索引:</span><code id="mines-positions">-</code></div>
+          </div>
+        </aside>
+
+        <!-- 右側棋盤 -->
+        <div class="mines-board-area panel-box">
+          <div id="mines-result-banner" class="status-banner hidden"></div>
+          <div id="mines-grid" class="mines-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 賽馬 VIEW ==================== -->
+    <section id="view-race" class="view">
+      <div class="view-toolbar">
+        <button class="btn btn-ghost btn-sm back-lobby-btn">← 返回大廳</button>
+        <div class="toolbar-info">
+          <span>場次：<strong id="race-round">0</strong></span>
+          <span>條件：<strong id="race-cond-label">草地 / 中距離(1800m)</strong></span>
+        </div>
+      </div>
+
+      <!-- 階段 A: 賽事設定與選馬 -->
+      <div id="race-setup-stage">
+        <div class="race-settings-bar panel-box">
+          <div class="setting-item">
+            <label>賽道場地</label>
+            <div id="race-track-group" class="race-option-group" role="group" aria-label="賽道場地">
+              <button type="button" class="race-opt-btn active" data-track="草地">
+                <span class="opt-icon">🌿</span>
+                <span class="opt-title">草地</span>
+              </button>
+              <button type="button" class="race-opt-btn" data-track="泥地">
+                <span class="opt-icon">🏜️</span>
+                <span class="opt-title">泥地</span>
+              </button>
+              <button type="button" class="race-opt-btn" data-track="全天候">
+                <span class="opt-icon">☁️</span>
+                <span class="opt-title">全天候</span>
+              </button>
+            </div>
+          </div>
+          <div class="setting-item">
+            <label>賽事距離</label>
+            <div id="race-dist-group" class="race-option-group" role="group" aria-label="賽事距離">
+              <button type="button" class="race-opt-btn" data-dist="短距離(1200m)">
+                <span class="opt-icon">⚡</span>
+                <span class="opt-title">短距離</span>
+                <span class="opt-sub">1200m</span>
+              </button>
+              <button type="button" class="race-opt-btn active" data-dist="中距離(1800m)">
+                <span class="opt-icon">⚖️</span>
+                <span class="opt-title">中距離</span>
+                <span class="opt-sub">1800m</span>
+              </button>
+              <button type="button" class="race-opt-btn" data-dist="長距離(2400m)">
+                <span class="opt-icon">🛡️</span>
+                <span class="opt-title">長距離</span>
+                <span class="opt-sub">2400m</span>
+              </button>
+            </div>
+          </div>
+          <div class="setting-item setting-item-action">
+            <label>賽況調整</label>
+            <button id="race-reroll-odds-btn" class="btn btn-ghost race-opt-btn race-reroll-btn">
+              <span class="opt-icon">🎲</span>
+              <span class="opt-title">刷新狀態</span>
+              <span class="opt-sub">與賠率</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="race-main-grid">
+          <!-- 馬匹列表 -->
+          <div class="panel-box">
+            <h3>🐎 參賽賽駒列表 (點擊查看詳細檔案)</h3>
+            <div id="race-horse-list" class="horse-list"></div>
+          </div>
+
+          <!-- 選中馬匹詳情與下注 -->
+          <div class="panel-box horse-detail-panel">
+            <div id="race-horse-profile" class="horse-profile">
+              <div class="empty-hint">請從左側選擇一匹賽駒查看能力分析與賠率。</div>
+            </div>
+            <div id="race-bet-controls" class="race-bet-box hidden">
+              <div class="bet-input-row">
+                <label for="race-bet-input">下注在 <strong id="race-selected-name">-</strong> (賠率 <strong id="race-selected-odds" class="gold">-</strong>)</label>
+                <div class="input-group">
+                  <input id="race-bet-input" type="number" inputmode="numeric" min="10" step="10" value="50" />
+                  <button id="race-start-btn" class="btn btn-gold">🏁 確認下注並開賽</button>
+                </div>
+              </div>
+              <div class="quick-chips compact" data-target="race-bet-input">
+                <button class="chip-btn" data-amt="10">10</button>
+                <button class="chip-btn" data-amt="50">50</button>
+                <button class="chip-btn" data-amt="100">100</button>
+                <button class="chip-btn" data-amt="500">500</button>
+                <button class="chip-btn" data-amt="all">ALL IN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 階段 B: 比賽進行與實況 -->
+      <div id="race-track-stage" class="hidden">
+        <div class="panel-box race-live-header">
+          <div>
+            <h3 id="race-stage-title">🏁 比賽準備中...</h3>
+            <p id="race-stage-subtitle" class="muted"></p>
+          </div>
+          <div class="race-boost-badge">
+            <span>激勵次數：<strong id="race-encourage-count">0</strong></span>
+            <span>累積倍率：<strong id="race-boost-mult" class="cyan">1.00x</strong></span>
+          </div>
+        </div>
+
+        <div id="race-lanes" class="panel-box race-lanes"></div>
+
+        <!-- 激勵選擇面板（第一、二階段結束時出現） -->
+        <div id="race-encourage-panel" class="panel-box encourage-panel hidden">
+          <div class="encourage-info">
+            <h3>💪 馬匹激勵時間！</h3>
+            <p id="race-encourage-desc">目前你的馬排名第 - 名，是否要在此時激勵牠提升下一階段速度 (+15%~30%，20%機率額外爆發)？</p>
+          </div>
+          <div class="encourage-actions">
+            <button id="race-encourage-yes" class="btn btn-gold btn-lg">🔥 激勵馬匹</button>
+            <button id="race-encourage-no" class="btn btn-secondary btn-lg">➡️ 不激勵，繼續比賽</button>
+          </div>
+        </div>
+
+        <!-- 賽後結果與驗證 -->
+        <div id="race-finish-panel" class="panel-box race-finish-panel hidden">
+          <div id="race-podium" class="race-podium"></div>
+          <div id="race-settlement-msg" class="status-banner"></div>
+          <div class="verify-box">
+            <h4>🔐 賽事種子驗證</h4>
+            <div class="verify-row"><span>Server Seed:</span><code id="race-server-seed">-</code></div>
+            <div class="verify-row"><span>Client Seed:</span><code id="race-client-seed">-</code></div>
+          </div>
+          <div class="finish-actions">
+            <button id="race-again-btn" class="btn btn-gold btn-lg">🏇 再賽一場</button>
+            <button class="btn btn-ghost btn-lg back-lobby-btn">返回大廳</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 財務管理 MODAL ==================== -->
+  <div id="modal-finance" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🏦 財務管理 (貸款 / 還款)</h3>
+        <button class="modal-close" data-close="modal-finance">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="finance-summary-grid">
+          <div class="mini-stat"><span>目前籌碼</span><strong id="fin-chips" class="green">0</strong></div>
+          <div class="mini-stat"><span>目前債務</span><strong id="fin-debt" class="red">0</strong></div>
+          <div class="mini-stat"><span>可貸額度</span><strong id="fin-limit" class="cyan">0</strong></div>
+          <div class="mini-stat"><span>利率 / 局</span><strong class="gold">10%</strong></div>
+        </div>
+        <p class="muted small-note">提示：每局遊戲結算時，若仍有債務將計算 10% 利息；贏得的淨利會優先自動償還債務。</p>
+
+        <div class="finance-action-block">
+          <label for="fin-loan-input">申請貸款金額</label>
+          <div class="input-group">
+            <input id="fin-loan-input" type="number" inputmode="numeric" min="1" step="100" placeholder="輸入借款金額" />
+            <button id="fin-loan-btn" class="btn btn-gold">借款</button>
+            <button id="fin-loan-max-btn" class="btn btn-ghost">借滿</button>
+          </div>
+        </div>
+
+        <div class="finance-action-block">
+          <label for="fin-repay-input">償還債務金額</label>
+          <div class="input-group">
+            <input id="fin-repay-input" type="number" inputmode="numeric" min="1" step="100" placeholder="輸入還款金額" />
+            <button id="fin-repay-btn" class="btn btn-primary">還款</button>
+            <button id="fin-repay-all-btn" class="btn btn-ghost">全額還清</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 最終帳單 / 破產 MODAL ==================== -->
+  <div id="modal-final" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="final-title">📊 最終帳單</h3>
+        <button id="final-close-x" class="modal-close" data-close="modal-final">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="final-verdict" class="status-banner"></div>
+        <div class="finance-summary-grid">
+          <div class="mini-stat"><span>結餘籌碼</span><strong id="final-chips">0</strong></div>
+          <div class="mini-stat"><span>剩餘債務</span><strong id="final-debt">0</strong></div>
+          <div class="mini-stat"><span>淨資產</span><strong id="final-networth">0</strong></div>
+          <div class="mini-stat"><span>總借 / 總還</span><strong id="final-borrow-repay">0 / 0</strong></div>
+        </div>
+        <div class="final-actions">
+          <button id="final-restart-btn" class="btn btn-gold btn-block">🔄 重新開局 (重置為 1,000 籌碼)</button>
+          <button id="final-continue-btn" class="btn btn-ghost btn-block">繼續遊玩</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+(function (global) {
+  'use strict';
+
+  const CONFIG = {
+    INITIAL_CHIPS: 1000,
+    MIN_BET: 10,
+    LOAN_INTEREST_RATE: 0.10,
+    LOAN_MULTIPLIER: 5,
+    LOAN_MAX_LIMIT: 50000,
+    STORAGE_KEY: 'royal_casino_save_v1'
+  };
+
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+  const VALUES = {
+    '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,
+    'J': 10, 'Q': 10, 'K': 10, 'A': 11
+  };
+
+  // ==========================================
+  // 純 JS SHA-256 (確保 file:// 與任意瀏覽器都可用)
+  // ==========================================
+  const SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  function rotr(x, n) {
+    return (x >>> n) | (x << (32 - n));
+  }
+
+  function sha256Bytes(message) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(message);
+    const bitLen = data.length * 8;
+    const paddedLen = Math.ceil((data.length + 9) / 64) * 64;
+    const padded = new Uint8Array(paddedLen);
+    padded.set(data);
+    padded[data.length] = 0x80;
+
+    const view = new DataView(padded.buffer);
+    view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+    view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+
+    const w = new Uint32Array(64);
+    for (let offset = 0; offset < paddedLen; offset += 64) {
+      for (let i = 0; i < 16; i++) {
+        w[i] = view.getUint32(offset + i * 4, false);
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+
+    const out = new Uint8Array(32);
+    const outView = new DataView(out.buffer);
+    [h0, h1, h2, h3, h4, h5, h6, h7].forEach((val, idx) => outView.setUint32(idx * 4, val, false));
+    return out;
+  }
+
+  function sha256Hex(message) {
+    return Array.from(sha256Bytes(message), b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function randomHex(bytes = 32) {
+    const arr = new Uint8Array(bytes);
+    if (global.crypto && global.crypto.getRandomValues) {
+      global.crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < bytes; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // 決定性 PRNG (以 SHA-256 種子初始化的 xorshift32 / mulberry32)
+  class SeededRandom {
+    constructor(seedStr) {
+      const digest = sha256Bytes(String(seedStr));
+      const view = new DataView(digest.buffer);
+      this.state = view.getUint32(0, false) || 0x12345678;
+    }
+    random() {
+      let t = (this.state += 0x6D2B79F5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    uniform(min, max) {
+      return min + this.random() * (max - min);
+    }
+  }
+
+  // ==========================================
+  // 輕量級 Web Audio 音效系統
+  // ==========================================
+  const SoundFX = {
+    enabled: true,
+    ctx: null,
+    _ensureCtx() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AudioCtx = global.AudioContext || global.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    },
+    tone(freq, duration = 0.08, type = 'sine', gainVal = 0.06, delay = 0) {
+      const ctx = this._ensureCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (_) {}
+    },
+    card() { this.tone(520, 0.05, 'triangle', 0.05); },
+    chip() { this.tone(920, 0.06, 'sine', 0.05); },
+    win() {
+      this.tone(523.25, 0.1, 'triangle', 0.07, 0);
+      this.tone(659.25, 0.1, 'triangle', 0.07, 0.08);
+      this.tone(783.99, 0.18, 'triangle', 0.08, 0.16);
+    },
+    lose() {
+      this.tone(300, 0.12, 'sawtooth', 0.05, 0);
+      this.tone(210, 0.22, 'sawtooth', 0.05, 0.1);
+    },
+    boom() {
+      this.tone(110, 0.35, 'sawtooth', 0.12, 0);
+      this.tone(70, 0.4, 'square', 0.09, 0.05);
+    },
+    boost() {
+      this.tone(587, 0.08, 'sine', 0.07, 0);
+      this.tone(880, 0.14, 'sine', 0.07, 0.07);
+    }
+  };
+
+  // ==========================================
+  // 玩家與財務核心
+  // ==========================================
+  class Player {
+    constructor(name = '玩家') {
+      this.name = name;
+      this.chips = CONFIG.INITIAL_CHIPS;
+      this.debt = 0;
+      this.totalBorrowed = 0;
+      this.totalRepaid = 0;
+      this.bjRound = 0;
+      this.minesRound = 0;
+      this.raceRound = 0;
+    }
+
+    get netWorth() {
+      return this.chips - this.debt;
+    }
+
+    get maxLoanLimit() {
+      const lim = Math.min(
+        this.chips * CONFIG.LOAN_MULTIPLIER,
+        CONFIG.LOAN_MAX_LIMIT - this.debt,
+        CONFIG.LOAN_MAX_LIMIT
+      );
+      return Math.max(0, lim);
+    }
+
+    get nextInterest() {
+      if (this.debt <= 0) return 0;
+      const i = Math.floor(this.debt * CONFIG.LOAN_INTEREST_RATE);
+      return i === 0 ? 1 : i;
+    }
+
+    get isBankrupt() {
+      return this.chips < CONFIG.MIN_BET && this.maxLoanLimit < CONFIG.MIN_BET;
+    }
+
+    requestLoan(amt) {
+      const a = Math.floor(Number(amt));
+      if (!Number.isFinite(a) || a <= 0) return [false, '金額必須大於 0'];
+      if (a > this.maxLoanLimit) return [false, `超過額度 (可借: ${fmtNum(this.maxLoanLimit)})`];
+      this.chips += a;
+      this.debt += a;
+      this.totalBorrowed += a;
+      this.save();
+      return [true, `借款成功！目前債務: ${fmtNum(this.debt)}`];
+    }
+
+    repayDebt(amt) {
+      let a = Math.floor(Number(amt));
+      if (!Number.isFinite(a) || a <= 0) return [false, '金額必須大於 0'];
+      if (this.debt <= 0) return [false, '目前無債務'];
+      if (a > this.chips) return [false, '籌碼不足'];
+      if (a > this.debt) a = this.debt;
+      this.chips -= a;
+      this.debt -= a;
+      this.totalRepaid += a;
+      this.save();
+      return [true, `還款 ${fmtNum(a)} 成功，剩餘債務: ${fmtNum(this.debt)}`];
+    }
+
+    autoRepay(winnings) {
+      if (this.debt <= 0 || winnings <= 0) return [winnings, 0];
+      const repaid = Math.min(winnings, this.debt);
+      this.debt -= repaid;
+      this.totalRepaid += repaid;
+      return [winnings - repaid, repaid];
+    }
+
+    applyLoanInterest() {
+      if (this.debt > 0) {
+        let i = Math.floor(this.debt * CONFIG.LOAN_INTEREST_RATE);
+        if (i === 0) i = 1;
+        this.debt += i;
+        this.save();
+        return i;
+      }
+      return 0;
+    }
+
+    save() {
+      try {
+        localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify({
+          chips: this.chips,
+          debt: this.debt,
+          totalBorrowed: this.totalBorrowed,
+          totalRepaid: this.totalRepaid,
+          bjRound: this.bjRound,
+          minesRound: this.minesRound,
+          raceRound: this.raceRound
+        }));
+      } catch (_) {}
+    }
+
+    load() {
+      try {
+        const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.chips === 'number') this.chips = data.chips;
+        if (typeof data.debt === 'number') this.debt = data.debt;
+        if (typeof data.totalBorrowed === 'number') this.totalBorrowed = data.totalBorrowed;
+        if (typeof data.totalRepaid === 'number') this.totalRepaid = data.totalRepaid;
+        if (typeof data.bjRound === 'number') this.bjRound = data.bjRound;
+        if (typeof data.minesRound === 'number') this.minesRound = data.minesRound;
+        if (typeof data.raceRound === 'number') this.raceRound = data.raceRound;
+      } catch (_) {}
+    }
+
+    reset() {
+      this.chips = CONFIG.INITIAL_CHIPS;
+      this.debt = 0;
+      this.totalBorrowed = 0;
+      this.totalRepaid = 0;
+      this.bjRound = 0;
+      this.minesRound = 0;
+      this.raceRound = 0;
+      this.save();
+    }
+  }
+
+  // ==========================================
+  // 撲克牌與牌靴 (Blackjack 共用)
+  // ==========================================
+  class Card {
+    constructor(suit, rank) {
+      this.suit = suit;
+      this.rank = rank;
+      this.value = VALUES[rank];
+      this.isFaceUp = true;
+    }
+
+    get isRed() {
+      return this.suit === '♥' || this.suit === '♦';
+    }
+  }
+
+  class Deck {
+    constructor(numDecks = 6) {
+      this.numDecks = numDecks;
+      this.cards = [];
+      this.cutCard = 0;
+      this.shuffle();
+    }
+
+    shuffle() {
+      this.cards = [];
+      for (let d = 0; d < this.numDecks; d++) {
+        for (const s of SUITS) {
+          for (const r of RANKS) {
+            this.cards.push(new Card(s, r));
+          }
+        }
+      }
+      for (let i = this.cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
+      }
+      this.cutCard = Math.floor((this.cards.length / 3) * 2);
+    }
+
+    deal() {
+      let reshuffled = false;
+      if (this.cards.length < this.cutCard) {
+        this.shuffle();
+        reshuffled = true;
+      }
+      const card = this.cards.pop();
+      return { card, reshuffled };
+    }
+  }
+
+  class Hand {
+    constructor(name = '', isDealer = false) {
+      this.cards = [];
+      this.name = name;
+      this.isDealer = isDealer;
+      this.bet = 0;
+      this.isDoubled = false;
+      this.isSurrendered = false;
+      this.isBlackjack = false;
+      this.isBusted = false;
+      this.isStood = false;
+    }
+
+    addCard(c) {
+      this.cards.push(c);
+    }
+
+    getValue() {
+      let v = this.cards.reduce((acc, c) => acc + c.value, 0);
+      let aces = this.cards.filter(c => c.rank === 'A').length;
+      while (v > 21 && aces > 0) {
+        v -= 10;
+        aces -= 1;
+      }
+      return v;
+    }
+
+    isPair() {
+      return this.cards.length === 2 && this.cards[0].rank === this.cards[1].rank;
+    }
+
+    canDouble() {
+      return this.cards.length === 2 && !this.isDoubled;
+    }
+  }
+
+  // ==========================================
+  // UI 輔助函式
+  // ==========================================
+  function fmtNum(n) {
+    return Math.round(Number(n) || 0).toLocaleString('en-US');
+  }
+
+  function showToast(msg, type = 'info', duration = 2600) {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('show'));
+    setTimeout(() => {
+      el.classList.remove('show');
+      setTimeout(() => el.remove(), 260);
+    }, duration);
+  }
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  function bindQuickChips(player) {
+    document.querySelectorAll('.quick-chips').forEach(group => {
+      const targetId = group.dataset.target;
+      const input = document.getElementById(targetId);
+      if (!input) return;
+      group.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const amt = btn.dataset.amt;
+          SoundFX.chip();
+          if (amt === 'all') {
+            input.value = Math.max(CONFIG.MIN_BET, player.chips);
+          } else if (amt === 'half') {
+            input.value = Math.max(CONFIG.MIN_BET, Math.floor(player.chips / 2));
+          } else {
+            input.value = amt;
+          }
+        });
+      });
+    });
+  }
+
+  global.Casino = {
+    CONFIG,
+    sha256Bytes,
+    sha256Hex,
+    randomHex,
+    SeededRandom,
+    SoundFX,
+    Player,
+    Card,
+    Deck,
+    Hand,
+    fmtNum,
+    showToast,
+    sleep,
+    bindQuickChips,
+    hooks: {}
+  };
+})(window);
+
+
+(function (global) {
+  'use strict';
+
+  const { CONFIG, Hand, fmtNum, showToast, sleep, SoundFX } = global.Casino;
+
+  class BlackjackController {
+    constructor(player, deck, hooks) {
+      this.player = player;
+      this.deck = deck;
+      this.hooks = hooks;
+
+      this.dealer = new Hand('莊家', true);
+      this.hands = [];
+      this.activeIdx = 0;
+      this.phase = 'BET'; // BET | PLAY | DEALER | SETTLED
+      this.hideDealerHole = true;
+
+      this.cacheDom();
+      this.bindEvents();
+      this.render();
+    }
+
+    cacheDom() {
+      this.elRound = document.getElementById('bj-round');
+      this.elDeckLeft = document.getElementById('bj-deck-left');
+      this.elDealerScore = document.getElementById('bj-dealer-score');
+      this.elDealerCards = document.getElementById('bj-dealer-cards');
+      this.elPlayerHands = document.getElementById('bj-player-hands');
+      this.elStatusBanner = document.getElementById('bj-status-banner');
+
+      this.elBetPanel = document.getElementById('bj-bet-panel');
+      this.elActionPanel = document.getElementById('bj-action-panel');
+      this.elNextPanel = document.getElementById('bj-next-panel');
+
+      this.elBetInput = document.getElementById('bj-bet-input');
+      this.btnDeal = document.getElementById('bj-deal-btn');
+      this.btnHit = document.getElementById('bj-hit-btn');
+      this.btnStand = document.getElementById('bj-stand-btn');
+      this.btnDouble = document.getElementById('bj-double-btn');
+      this.btnSplit = document.getElementById('bj-split-btn');
+      this.btnSurrender = document.getElementById('bj-surrender-btn');
+      this.btnNext = document.getElementById('bj-next-btn');
+    }
+
+    bindEvents() {
+      this.btnDeal.addEventListener('click', () => this.startRound());
+      this.btnHit.addEventListener('click', () => this.actionHit());
+      this.btnStand.addEventListener('click', () => this.actionStand());
+      this.btnDouble.addEventListener('click', () => this.actionDouble());
+      this.btnSplit.addEventListener('click', () => this.actionSplit());
+      this.btnSurrender.addEventListener('click', () => this.actionSurrender());
+      this.btnNext.addEventListener('click', () => this.resetForNextBet());
+    }
+
+    dealCard() {
+      const { card, reshuffled } = this.deck.deal();
+      if (reshuffled) {
+        showToast('🃏 牌靴到達切牌線，已重新洗牌！', 'info');
+      }
+      SoundFX.card();
+      return card;
+    }
+
+    startRound() {
+      if (this.phase !== 'BET') return;
+
+      if (this.player.chips + this.player.maxLoanLimit < CONFIG.MIN_BET) {
+        this.hooks.triggerBankrupt();
+        return;
+      }
+
+      const bet = Math.floor(Number(this.elBetInput.value));
+      if (!Number.isFinite(bet) || bet < CONFIG.MIN_BET) {
+        showToast(`下注金額至少需要 ${CONFIG.MIN_BET}`, 'error');
+        return;
+      }
+      if (bet > this.player.chips) {
+        showToast('籌碼不足！可點擊上方「財務管理」借款。', 'error');
+        return;
+      }
+
+      this.player.bjRound += 1;
+      this.player.chips -= bet;
+      this.player.save();
+
+      this.dealer = new Hand('莊家', true);
+      const firstHand = new Hand(this.player.name, false);
+      firstHand.bet = bet;
+      this.hands = [firstHand];
+      this.activeIdx = 0;
+      this.hideDealerHole = true;
+      this.setBanner('');
+
+      for (let i = 0; i < 2; i++) {
+        this.hands[0].addCard(this.dealCard());
+        this.dealer.addCard(this.dealCard());
+      }
+
+      const pv = this.hands[0].getValue();
+      const dv = this.dealer.getValue();
+      if (pv === 21 && dv === 21) {
+        this.hands[0].isBlackjack = true;
+        this.dealer.isBlackjack = true;
+      } else if (pv === 21) {
+        this.hands[0].isBlackjack = true;
+      } else if (dv === 21) {
+        this.dealer.isBlackjack = true;
+      }
+
+      this.phase = 'PLAY';
+      this.hooks.updateHud();
+      this.advanceTurnIfNeeded();
+    }
+
+    advanceTurnIfNeeded() {
+      while (this.activeIdx < this.hands.length) {
+        const h = this.hands[this.activeIdx];
+        if (h.isBlackjack || h.isBusted || h.isSurrendered || h.isStood) {
+          this.activeIdx += 1;
+        } else {
+          break;
+        }
+      }
+
+      if (this.activeIdx >= this.hands.length) {
+        this.runDealerTurn();
+      } else {
+        this.render();
+      }
+    }
+
+    actionHit() {
+      if (this.phase !== 'PLAY') return;
+      const h = this.hands[this.activeIdx];
+      const nc = this.dealCard();
+      h.addCard(nc);
+
+      const val = h.getValue();
+      if (val > 21) {
+        h.isBusted = true;
+        SoundFX.lose();
+        showToast(`手牌 ${this.activeIdx + 1} 爆牌 (${val} 點)`, 'error');
+        this.advanceTurnIfNeeded();
+      } else if (val === 21) {
+        h.isStood = true;
+        showToast(`手牌 ${this.activeIdx + 1} 剛好 21 點！`, 'success');
+        this.advanceTurnIfNeeded();
+      } else {
+        this.render();
+      }
+    }
+
+    actionStand() {
+      if (this.phase !== 'PLAY') return;
+      const h = this.hands[this.activeIdx];
+      h.isStood = true;
+      this.advanceTurnIfNeeded();
+    }
+
+    actionDouble() {
+      if (this.phase !== 'PLAY') return;
+      const h = this.hands[this.activeIdx];
+      if (!h.canDouble() || this.player.chips < h.bet) {
+        showToast('目前不可雙倍下注', 'error');
+        return;
+      }
+      this.player.chips -= h.bet;
+      h.bet *= 2;
+      h.isDoubled = true;
+      this.player.save();
+      this.hooks.updateHud();
+
+      const nc = this.dealCard();
+      h.addCard(nc);
+      if (h.getValue() > 21) {
+        h.isBusted = true;
+        SoundFX.lose();
+      } else {
+        h.isStood = true;
+      }
+      this.advanceTurnIfNeeded();
+    }
+
+    actionSplit() {
+      if (this.phase !== 'PLAY') return;
+      const h = this.hands[this.activeIdx];
+      if (!h.isPair() || this.player.chips < h.bet) {
+        showToast('目前不可分牌', 'error');
+        return;
+      }
+      this.player.chips -= h.bet;
+      const c2 = h.cards.pop();
+      h.addCard(this.dealCard());
+
+      const newHand = new Hand(`${this.player.name}`, false);
+      newHand.bet = h.bet;
+      newHand.addCard(c2);
+      newHand.addCard(this.dealCard());
+
+      this.hands.splice(this.activeIdx + 1, 0, newHand);
+      this.player.save();
+      this.hooks.updateHud();
+      showToast('✂️ 分牌成功！', 'info');
+      this.render();
+    }
+
+    actionSurrender() {
+      if (this.phase !== 'PLAY') return;
+      const h = this.hands[this.activeIdx];
+      if (h.cards.length !== 2) {
+        showToast('僅限前兩張牌可投降', 'error');
+        return;
+      }
+      h.isSurrendered = true;
+      const refund = Math.floor(h.bet / 2);
+      this.player.chips += refund;
+      this.player.save();
+      this.hooks.updateHud();
+      showToast(`🏳️ 已投降，退還一半賭注 (${fmtNum(refund)})`, 'info');
+      this.advanceTurnIfNeeded();
+    }
+
+    async runDealerTurn() {
+      this.phase = 'DEALER';
+      this.hideDealerHole = false;
+      this.render();
+
+      const skipDealer = this.hands.every(h => h.isBusted || h.isSurrendered || h.isBlackjack);
+      if (!skipDealer) {
+        await sleep(360);
+        while (this.dealer.getValue() < 17) {
+          this.dealer.addCard(this.dealCard());
+          this.render();
+          await sleep(420);
+        }
+        if (this.dealer.getValue() > 21) {
+          this.dealer.isBusted = true;
+        } else {
+          this.dealer.isStood = true;
+        }
+      }
+
+      this.settle();
+    }
+
+    settle() {
+      this.phase = 'SETTLED';
+      const dv = this.dealer.getValue();
+      const db = this.dealer.isBusted;
+      const dbj = this.dealer.isBlackjack;
+
+      let totalNet = 0;
+      let totalRepaid = 0;
+      const lines = [];
+
+      this.hands.forEach((h, i) => {
+        const label = this.hands.length > 1 ? `手牌 ${i + 1}` : '本手';
+        if (h.isSurrendered) {
+          const loss = h.bet - Math.floor(h.bet / 2);
+          totalNet -= loss;
+          h.resultText = `投降 (-${fmtNum(loss)})`;
+          h.resultTone = 'warn';
+          lines.push(`${label}: 投降退還半注`);
+          return;
+        }
+
+        const pv = h.getValue();
+        const pb = h.isBusted;
+        const pbj = h.isBlackjack;
+        const bt = h.bet;
+        let gw = 0;
+        let tag = '';
+
+        if (pbj && !dbj) {
+          gw = bt + Math.floor(bt * 1.5);
+          tag = '✨ Blackjack 3:2';
+          h.resultTone = 'win';
+        } else if (pb) {
+          gw = 0;
+          tag = '💥 爆牌';
+          h.resultTone = 'lose';
+        } else if (db) {
+          gw = bt * 2;
+          tag = '🎉 莊家爆牌';
+          h.resultTone = 'win';
+        } else if (pv > dv) {
+          gw = bt * 2;
+          tag = '🏆 獲勝';
+          h.resultTone = 'win';
+        } else if (pv < dv) {
+          gw = 0;
+          tag = '❌ 落敗';
+          h.resultTone = 'lose';
+        } else {
+          gw = bt;
+          tag = '🤝 平局';
+          h.resultTone = 'warn';
+        }
+
+        const profit = Math.max(0, gw - bt);
+        const [, repaid] = this.player.autoRepay(profit);
+        totalRepaid += repaid;
+        this.player.chips += gw - repaid;
+        totalNet += (gw - bt);
+
+        h.resultText = `${tag}・回收 ${fmtNum(gw)}`;
+        lines.push(`${label} (${pv} vs ${dv}): ${tag}，回收 ${fmtNum(gw)}${repaid > 0 ? ` (自動還債 ${fmtNum(repaid)})` : ''}`);
+      });
+
+      const interest = this.player.applyLoanInterest();
+      this.player.save();
+      this.hooks.updateHud();
+
+      if (totalNet > 0) SoundFX.win();
+      else if (totalNet < 0) SoundFX.lose();
+
+      const netSign = totalNet >= 0 ? `+${fmtNum(totalNet)}` : fmtNum(totalNet);
+      const extraParts = [];
+      if (totalRepaid > 0) extraParts.push(`自動還債 ${fmtNum(totalRepaid)}`);
+      if (interest > 0) extraParts.push(`利息 -${fmtNum(interest)}`);
+      const extraStr = extraParts.length ? ` ｜ ${extraParts.join(' ｜ ')}` : '';
+
+      const bannerType = totalNet > 0 ? 'win' : (totalNet < 0 ? 'lose' : 'warn');
+      this.setBanner(`${lines.join(' ／ ')} ｜ 總損益: ${netSign}${extraStr}`, bannerType);
+      this.render();
+
+      if (this.player.isBankrupt) {
+        setTimeout(() => this.hooks.triggerBankrupt(), 900);
+      }
+    }
+
+    resetForNextBet() {
+      this.phase = 'BET';
+      this.dealer = new Hand('莊家', true);
+      this.hands = [];
+      this.hideDealerHole = true;
+      this.setBanner('');
+      this.render();
+    }
+
+    setBanner(text, tone = 'info') {
+      if (!text) {
+        this.elStatusBanner.className = 'status-banner hidden';
+        this.elStatusBanner.textContent = '';
+      } else {
+        this.elStatusBanner.className = `status-banner tone-${tone}`;
+        this.elStatusBanner.textContent = text;
+      }
+    }
+
+    renderCardEl(card, faceDown = false) {
+      const div = document.createElement('div');
+      if (faceDown) {
+        div.className = 'playing-card card-back';
+        div.innerHTML = `<div class="card-pattern"></div>`;
+        return div;
+      }
+      div.className = `playing-card ${card.isRed ? 'red' : 'black'}`;
+      div.innerHTML = `
+        <span class="card-corner top">${card.rank}<br>${card.suit}</span>
+        <span class="card-center">${card.suit}</span>
+        <span class="card-corner bottom">${card.rank}<br>${card.suit}</span>
+      `;
+      return div;
+    }
+
+    render() {
+      this.elRound.textContent = fmtNum(this.player.bjRound);
+      this.elDeckLeft.textContent = fmtNum(this.deck.cards.length);
+
+      // Dealer
+      this.elDealerCards.innerHTML = '';
+      if (this.dealer.cards.length === 0) {
+        this.elDealerCards.className = 'cards-row empty-hint';
+        this.elDealerCards.textContent = '請選擇下方下注金額並點擊「發牌開始」';
+        this.elDealerScore.textContent = '點數: -';
+      } else {
+        this.elDealerCards.className = 'cards-row';
+        this.dealer.cards.forEach((c, idx) => {
+          const faceDown = this.hideDealerHole && idx === 0;
+          this.elDealerCards.appendChild(this.renderCardEl(c, faceDown));
+        });
+        if (this.hideDealerHole && this.dealer.cards.length > 1) {
+          this.elDealerScore.textContent = `點數: ${this.dealer.cards[1].value} + ?`;
+        } else {
+          let tag = '';
+          if (this.dealer.isBlackjack) tag = ' ✨ BJ!';
+          else if (this.dealer.isBusted) tag = ' 💥 BUST';
+          else if (this.dealer.isStood) tag = ' 🛑 STAND';
+          this.elDealerScore.textContent = `點數: ${this.dealer.getValue()}${tag}`;
+        }
+      }
+
+      // Player hands
+      this.elPlayerHands.innerHTML = '';
+      this.hands.forEach((h, idx) => {
+        const box = document.createElement('div');
+        const isActive = this.phase === 'PLAY' && idx === this.activeIdx;
+        box.className = `player-hand-box${isActive ? ' active-hand' : ''}`;
+
+        let stateLabel = '';
+        if (h.isBlackjack) stateLabel = '<span class="pill pill-green">✨ BJ!</span>';
+        else if (h.isBusted) stateLabel = '<span class="pill pill-red">💥 BUST</span>';
+        else if (h.isSurrendered) stateLabel = '<span class="pill pill-warn">🏳️ 投降</span>';
+        else if (h.isStood) stateLabel = '<span class="pill pill-blue">🛑 STAND</span>';
+        if (h.isDoubled) stateLabel += ' <span class="pill pill-gold">2x</span>';
+
+        const title = this.hands.length > 1 ? `手牌 ${idx + 1}` : '你的手牌';
+        const header = document.createElement('div');
+        header.className = 'zone-header';
+        header.innerHTML = `
+          <span class="zone-title">${title} <span class="muted">(下注: ${fmtNum(h.bet)})</span></span>
+          <span class="score-badge">點數: ${h.getValue()} ${stateLabel}</span>
+        `;
+        box.appendChild(header);
+
+        const row = document.createElement('div');
+        row.className = 'cards-row';
+        h.cards.forEach(c => row.appendChild(this.renderCardEl(c, false)));
+        box.appendChild(row);
+
+        if (h.resultText) {
+          const res = document.createElement('div');
+          res.className = `hand-result tone-${h.resultTone || 'info'}`;
+          res.textContent = h.resultText;
+          box.appendChild(res);
+        }
+
+        this.elPlayerHands.appendChild(box);
+      });
+
+      // Controls visibility
+      this.elBetPanel.classList.toggle('hidden', this.phase !== 'BET');
+      this.elActionPanel.classList.toggle('hidden', this.phase !== 'PLAY');
+      this.elNextPanel.classList.toggle('hidden', this.phase !== 'SETTLED');
+
+      if (this.phase === 'PLAY' && this.hands[this.activeIdx]) {
+        const cur = this.hands[this.activeIdx];
+        this.btnDouble.disabled = !(cur.canDouble() && this.player.chips >= cur.bet);
+        this.btnSplit.disabled = !(cur.isPair() && this.player.chips >= cur.bet);
+        this.btnSurrender.disabled = cur.cards.length !== 2;
+      }
+    }
+  }
+
+  global.Casino.BlackjackController = BlackjackController;
+})(window);
+
+
+(function (global) {
+  'use strict';
+
+  const { CONFIG, sha256Bytes, sha256Hex, randomHex, fmtNum, showToast, SoundFX } = global.Casino;
+
+  class MinesController {
+    constructor(player, hooks) {
+      this.player = player;
+      this.hooks = hooks;
+
+      this.gridSize = 5;
+      this.mineCount = 3;
+      this.betAmount = 0;
+      this.active = false;
+      this.gameOver = false;
+      this.mines = new Set();
+      this.revealed = [];
+      this.revealedCount = 0;
+      this.currentMultiplier = 1.0;
+      this.serverSeed = '';
+      this.clientSeed = '';
+      this.boomIdx = -1;
+
+      this.cacheDom();
+      this.bindEvents();
+      this.syncSettings();
+      this.renderBoard();
+    }
+
+    cacheDom() {
+      this.elRound = document.getElementById('mines-round');
+      this.elConfigLabel = document.getElementById('mines-config-label');
+      this.elSizeInput = document.getElementById('mines-size');
+      this.elSizeVal = document.getElementById('mines-size-val');
+      this.elCountInput = document.getElementById('mines-count');
+      this.elCountVal = document.getElementById('mines-count-val');
+      this.elMaxLabel = document.getElementById('mines-max-label');
+      this.elBetInput = document.getElementById('mines-bet-input');
+
+      this.btnStart = document.getElementById('mines-start-btn');
+      this.btnCashout = document.getElementById('mines-cashout-btn');
+      this.btnForfeit = document.getElementById('mines-forfeit-btn');
+
+      this.elMult = document.getElementById('mines-mult');
+      this.elProb = document.getElementById('mines-prob');
+      this.elPayout = document.getElementById('mines-payout');
+
+      this.elVerifyBox = document.getElementById('mines-verify-box');
+      this.elServerSeed = document.getElementById('mines-server-seed');
+      this.elClientSeed = document.getElementById('mines-client-seed');
+      this.elPositions = document.getElementById('mines-positions');
+
+      this.elResultBanner = document.getElementById('mines-result-banner');
+      this.elGrid = document.getElementById('mines-grid');
+    }
+
+    bindEvents() {
+      this.elSizeInput.addEventListener('input', () => this.syncSettings());
+      this.elCountInput.addEventListener('input', () => this.syncSettings());
+      this.btnStart.addEventListener('click', () => this.startGame());
+      this.btnCashout.addEventListener('click', () => this.cashout());
+      this.btnForfeit.addEventListener('click', () => this.forfeit());
+    }
+
+    syncSettings() {
+      this.gridSize = parseInt(this.elSizeInput.value, 10) || 5;
+      const maxMines = Math.max(1, Math.floor((this.gridSize ** 2) * 0.6));
+      this.elCountInput.max = String(maxMines);
+      let mc = parseInt(this.elCountInput.value, 10) || 1;
+      if (mc > maxMines) {
+        mc = maxMines;
+        this.elCountInput.value = String(mc);
+      }
+      this.mineCount = mc;
+
+      this.elSizeVal.textContent = `${this.gridSize}×${this.gridSize}`;
+      this.elCountVal.textContent = String(this.mineCount);
+      this.elMaxLabel.textContent = `(1-${maxMines})`;
+      this.elConfigLabel.textContent = `${this.gridSize}×${this.gridSize} / ${this.mineCount} 雷`;
+
+      if (!this.active) {
+        this.revealed = Array.from({ length: this.gridSize }, () => Array(this.gridSize).fill(false));
+        this.mines.clear();
+        this.boomIdx = -1;
+        this.renderBoard();
+      }
+    }
+
+    generateBoard() {
+      this.serverSeed = sha256Hex(randomHex(32));
+      this.clientSeed = String(Math.floor(100000 + Math.random() * 900000));
+      const combined = `${this.serverSeed}:${this.clientSeed}:${this.player.minesRound}`;
+      const hashBytes = sha256Bytes(combined);
+
+      const totalCells = this.gridSize * this.gridSize;
+      const indices = Array.from({ length: totalCells }, (_, i) => i);
+      for (let i = totalCells - 1; i > 0; i--) {
+        const byteIdx = (totalCells - 1 - i) % hashBytes.length;
+        const j = hashBytes[byteIdx] % (i + 1);
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+
+      this.mines = new Set(indices.slice(0, this.mineCount));
+      this.revealed = Array.from({ length: this.gridSize }, () => Array(this.gridSize).fill(false));
+      this.revealedCount = 0;
+      this.currentMultiplier = 1.0;
+      this.gameOver = false;
+      this.boomIdx = -1;
+    }
+
+    calculateMultiplier(revealedCount) {
+      if (revealedCount <= 0) return 1.0;
+      const total = this.gridSize ** 2;
+      const safe = total - this.mineCount;
+      let prob = 1.0;
+      for (let k = 0; k < revealedCount; k++) {
+        prob *= (safe - k) / (total - k);
+      }
+      if (prob === 0) return 999999.0;
+      return (1.0 / prob) * 0.97;
+    }
+
+    startGame() {
+      if (this.active) return;
+
+      if (this.player.chips + this.player.maxLoanLimit < CONFIG.MIN_BET) {
+        this.hooks.triggerBankrupt();
+        return;
+      }
+
+      const bet = Math.floor(Number(this.elBetInput.value));
+      if (!Number.isFinite(bet) || bet < CONFIG.MIN_BET) {
+        showToast(`下注金額至少需要 ${CONFIG.MIN_BET}`, 'error');
+        return;
+      }
+      if (bet > this.player.chips) {
+        showToast('籌碼不足！可透過「財務管理」借款。', 'error');
+        return;
+      }
+
+      this.player.minesRound += 1;
+      this.betAmount = bet;
+      this.player.chips -= bet;
+      this.player.save();
+
+      this.generateBoard();
+      this.active = true;
+      this.setBanner('');
+      this.elVerifyBox.classList.add('hidden');
+      SoundFX.chip();
+      this.hooks.updateHud();
+      this.updateControls();
+      this.renderBoard();
+      if (window.innerWidth <= 960 && this.elGrid) {
+        this.elGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    clickCell(r, c) {
+      if (!this.active || this.gameOver) return;
+      if (this.revealed[r][c]) return;
+
+      const idx = r * this.gridSize + c;
+      this.revealed[r][c] = true;
+
+      if (this.mines.has(idx)) {
+        this.boomIdx = idx;
+        this.gameOver = true;
+        this.active = false;
+        SoundFX.boom();
+
+        const interest = this.player.applyLoanInterest();
+        this.player.save();
+        this.hooks.updateHud();
+
+        const intMsg = interest > 0 ? ` ｜ 利息: -${fmtNum(interest)}` : '';
+        this.setBanner(`💥 BOOM! 踩到地雷！損失 ${fmtNum(this.betAmount)}${intMsg}`, 'lose');
+        this.showVerification();
+        this.updateControls();
+        this.renderBoard(true);
+
+        if (this.player.isBankrupt) {
+          setTimeout(() => this.hooks.triggerBankrupt(), 900);
+        }
+        return;
+      }
+
+      this.revealedCount += 1;
+      this.currentMultiplier = this.calculateMultiplier(this.revealedCount);
+      SoundFX.card();
+
+      const totalSafe = this.gridSize ** 2 - this.mineCount;
+      if (this.revealedCount === totalSafe) {
+        this.finishWithWin(true);
+      } else {
+        this.updateControls();
+        this.renderBoard(false);
+      }
+    }
+
+    cashout() {
+      if (!this.active || this.gameOver) return;
+      this.finishWithWin(false);
+    }
+
+    finishWithWin(fullClear) {
+      const win = Math.floor(this.betAmount * this.currentMultiplier);
+      const profit = win - this.betAmount;
+      const [, repaid] = this.player.autoRepay(Math.max(0, profit));
+      this.player.chips += win - repaid;
+
+      const interest = this.player.applyLoanInterest();
+      this.player.save();
+      this.hooks.updateHud();
+
+      this.gameOver = true;
+      this.active = false;
+      SoundFX.win();
+
+      const parts = [];
+      if (fullClear) parts.push(`🏆 全場通關！獲得 ${fmtNum(win)} (淨利 ${profit >= 0 ? '+' : ''}${fmtNum(profit)})`);
+      else parts.push(`💰 兌現成功！獲得 ${fmtNum(win)} (淨利 ${profit >= 0 ? '+' : ''}${fmtNum(profit)})`);
+      if (repaid > 0) parts.push(`自動還債 ${fmtNum(repaid)}`);
+      if (interest > 0) parts.push(`利息 -${fmtNum(interest)}`);
+
+      this.setBanner(parts.join(' ｜ '), 'win');
+      this.showVerification();
+      this.updateControls();
+      this.renderBoard(true);
+
+      if (this.player.isBankrupt) {
+        setTimeout(() => this.hooks.triggerBankrupt(), 900);
+      }
+    }
+
+    forfeit() {
+      if (!this.active || this.gameOver) return;
+      this.gameOver = true;
+      this.active = false;
+      SoundFX.lose();
+      const interest = this.player.applyLoanInterest();
+      this.player.save();
+      this.hooks.updateHud();
+      const intMsg = interest > 0 ? ` ｜ 利息: -${fmtNum(interest)}` : '';
+      this.setBanner(`🏳️ 已放棄本局，損失 ${fmtNum(this.betAmount)}${intMsg}`, 'warn');
+      this.showVerification();
+      this.updateControls();
+      this.renderBoard(true);
+
+      if (this.player.isBankrupt) {
+        setTimeout(() => this.hooks.triggerBankrupt(), 900);
+      }
+    }
+
+    showVerification() {
+      this.elVerifyBox.classList.remove('hidden');
+      this.elServerSeed.textContent = `${this.serverSeed.slice(0, 32)}...`;
+      this.elClientSeed.textContent = this.clientSeed;
+      this.elPositions.textContent = Array.from(this.mines).sort((a, b) => a - b).join(', ');
+    }
+
+    setBanner(text, tone = 'info') {
+      if (!text) {
+        this.elResultBanner.className = 'status-banner hidden';
+        this.elResultBanner.textContent = '';
+      } else {
+        this.elResultBanner.className = `status-banner tone-${tone}`;
+        this.elResultBanner.textContent = text;
+      }
+    }
+
+    updateControls() {
+      this.elRound.textContent = fmtNum(this.player.minesRound);
+      this.elSizeInput.disabled = this.active;
+      this.elCountInput.disabled = this.active;
+      this.elBetInput.disabled = this.active;
+
+      this.btnStart.classList.toggle('hidden', this.active);
+      this.btnCashout.classList.toggle('hidden', !this.active);
+      this.btnForfeit.classList.toggle('hidden', !this.active);
+
+      const payout = this.active ? Math.floor(this.betAmount * this.currentMultiplier) : 0;
+      this.btnCashout.textContent = `💰 兌現 (${fmtNum(payout)})`;
+      this.elMult.textContent = `${this.currentMultiplier.toFixed(2)}x`;
+      this.elPayout.textContent = fmtNum(payout);
+
+      if (this.active && !this.gameOver) {
+        const totalLeft = this.gridSize ** 2 - this.revealedCount;
+        const safeLeft = this.gridSize ** 2 - this.mineCount - this.revealedCount;
+        const prob = totalLeft > 0 ? (safeLeft / totalLeft) * 100 : 0;
+        this.elProb.textContent = `${prob.toFixed(1)}%`;
+      } else {
+        this.elProb.textContent = '-';
+      }
+    }
+
+    renderBoard(revealAll = false) {
+      this.updateControls();
+      this.elGrid.innerHTML = '';
+      this.elGrid.style.gridTemplateColumns = `repeat(${this.gridSize}, minmax(0, 1fr))`;
+
+      for (let r = 0; r < this.gridSize; r++) {
+        for (let c = 0; c < this.gridSize; c++) {
+          const idx = r * this.gridSize + c;
+          const isRev = this.revealed[r]?.[c] || false;
+          const isMine = this.mines.has(idx);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mine-cell';
+
+          if (isRev) {
+            if (isMine) {
+              btn.classList.add('cell-boom');
+              btn.textContent = '💥';
+            } else {
+              btn.classList.add('cell-gem');
+              btn.textContent = '💎';
+            }
+          } else if (revealAll && isMine) {
+            btn.classList.add('cell-mine-reveal');
+            btn.textContent = '💣';
+          } else {
+            btn.classList.add('cell-hidden');
+            btn.textContent = '';
+          }
+
+          btn.disabled = !this.active || this.gameOver || isRev;
+          btn.addEventListener('click', () => this.clickCell(r, c));
+          this.elGrid.appendChild(btn);
+        }
+      }
+    }
+  }
+
+  global.Casino.MinesController = MinesController;
+})(window);
+
+
+(function (global) {
+  'use strict';
+
+  const { CONFIG, sha256Hex, randomHex, SeededRandom, fmtNum, showToast, sleep, SoundFX } = global.Casino;
+
+  const TRACKS = ['草地', '泥地', '全天候'];
+  const DISTANCES = ['短距離(1200m)', '中距離(1800m)', '長距離(2400m)'];
+
+  const HORSE_DATA = [
+    {
+      num: 1, name: '閃電俠', emoji: '⚡', color: '#f87171',
+      story: '出生於暴風雨之夜，傳說牠奔跑時不踩地面。|父系是短距離王者，母系是短途后冠軍。',
+      personality: ['暴躁', '獨來獨往', '天才型'],
+      stats: { speed: 95, stamina: 40, burst: 90, consistency: 50 },
+      prefTrack: '草地', prefDist: '短距離', jockey: '莫雷拉'
+    },
+    {
+      num: 2, name: '鐵人泰坦', emoji: '🛡️', color: '#60a5fa',
+      story: '退役軍馬轉型，腿部裝有鈦合金護具。|從未因受傷退賽，意志堅如鋼鐵。',
+      personality: ['鐵漢', '穩健', '晚熟'],
+      stats: { speed: 55, stamina: 95, burst: 40, consistency: 95 },
+      prefTrack: '泥地', prefDist: '長距離', jockey: '杜滿樂'
+    },
+    {
+      num: 3, name: '暗夜幽靈', emoji: '👻', color: '#c084fc',
+      story: '全身漆黑，只在夜賽登場。|賽前從不熱身，直接進閘，神秘莫測。',
+      personality: ['神秘', '冷靜', '大器晚成'],
+      stats: { speed: 75, stamina: 70, burst: 85, consistency: 60 },
+      prefTrack: '全天候', prefDist: '中距離', jockey: '潘頓'
+    },
+    {
+      num: 4, name: '酒紅玫瑰', emoji: '🌹', color: '#f472b6',
+      story: '優雅的雌馬，鬃毛染成酒紅色。|粉絲最多，但討厭泥濘會弄髒鬃毛。',
+      personality: ['傲嬌', '潔癖', '技術流'],
+      stats: { speed: 80, stamina: 65, burst: 75, consistency: 80 },
+      prefTrack: '草地', prefDist: '中距離', jockey: '田泰安'
+    },
+    {
+      num: 5, name: '瘋狂麥克', emoji: '🤪', color: '#fbbf24',
+      story: '賽前會咬人，閘內會原地踏步。|但一旦起步，像發瘋一樣衝鋒陷陣。',
+      personality: ['瘋狂', '高風險', '高回報'],
+      stats: { speed: 85, stamina: 50, burst: 95, consistency: 20 },
+      prefTrack: '泥地', prefDist: '短距離', jockey: '莫雅'
+    },
+    {
+      num: 6, name: '智者福壽', emoji: '🧙‍♂️', color: '#34d399',
+      story: '年齡不明的老馬，眼神深邃。|懂得分配體力，總在最後100米做決定。',
+      personality: ['老練', '戰術大師', '節奏控'],
+      stats: { speed: 60, stamina: 80, burst: 65, consistency: 90 },
+      prefTrack: '全天候', prefDist: '長距離', jockey: '李慧中'
+    },
+    {
+      num: 7, name: '暴風雪', emoji: '❄️', color: '#38bdf8',
+      story: '白色馬匹，跑起來像暴風雪一樣模糊。|極度討厭炎熱，冬天賽事勝率極高。',
+      personality: ['怕熱', '爆發力強', '專剋強敵'],
+      stats: { speed: 88, stamina: 55, burst: 88, consistency: 55 },
+      prefTrack: '草地', prefDist: '短距離', jockey: '巴度'
+    },
+    {
+      num: 8, name: '平民英雄', emoji: '🏠', color: '#fb923c',
+      story: '沒有名門血統，由農夫養大。|每次比賽都像在逃離農場，樸實無華但有效。',
+      personality: ['草根', '勤奮', '性價比高'],
+      stats: { speed: 65, stamina: 75, burst: 60, consistency: 75 },
+      prefTrack: '泥地', prefDist: '中距離', jockey: '鄭雨滇'
+    }
+  ];
+
+  class Horse {
+    constructor(data) {
+      Object.assign(this, data);
+      this.baseStats = { ...data.stats };
+      this.resetRaceState();
+    }
+
+    resetRaceState() {
+      this.position = 0.0;
+      this.fatigue = 0.0;
+      this.momentum = 0;
+      this.finished = false;
+      this.rank = 0;
+    }
+
+    getStat(statName, trackCond, distCond) {
+      let val = this.baseStats[statName];
+      if (trackCond === this.prefTrack) val *= 1.1;
+      if (distCond.includes(this.prefDist)) val *= 1.1;
+      if (statName === 'stamina' && distCond.includes('長距離')) val *= 1.15;
+      if (statName === 'speed' && distCond.includes('短距離')) val *= 1.15;
+      return val;
+    }
+  }
+
+  class RaceController {
+    constructor(player, hooks) {
+      this.player = player;
+      this.hooks = hooks;
+
+      this.trackCond = TRACKS[0];
+      this.distCond = DISTANCES[1];
+      this.horses = HORSE_DATA.map(d => new Horse(d));
+      this.odds = {};
+      this.selectedHorseNum = null;
+      this.betAmount = 0;
+
+      this.isRacing = false;
+      this.playerBoost = 1.0;
+      this.encourageCount = 0;
+      this.serverSeed = '';
+      this.clientSeed = '';
+      this.rng = null;
+      this._encourageResolver = null;
+
+      this.cacheDom();
+      this.bindEvents();
+      this.calculateOdds();
+      this.renderSetup();
+    }
+
+    cacheDom() {
+      this.elRound = document.getElementById('race-round');
+      this.elCondLabel = document.getElementById('race-cond-label');
+      this.elSetupStage = document.getElementById('race-setup-stage');
+      this.elTrackStage = document.getElementById('race-track-stage');
+
+      this.elTrackGroup = document.getElementById('race-track-group');
+      this.elDistGroup = document.getElementById('race-dist-group');
+      this.btnReroll = document.getElementById('race-reroll-odds-btn');
+
+      this.elHorseList = document.getElementById('race-horse-list');
+      this.elProfile = document.getElementById('race-horse-profile');
+      this.elBetControls = document.getElementById('race-bet-controls');
+      this.elSelectedName = document.getElementById('race-selected-name');
+      this.elSelectedOdds = document.getElementById('race-selected-odds');
+      this.elBetInput = document.getElementById('race-bet-input');
+      this.btnStartRace = document.getElementById('race-start-btn');
+
+      this.elStageTitle = document.getElementById('race-stage-title');
+      this.elStageSubtitle = document.getElementById('race-stage-subtitle');
+      this.elEncourageCount = document.getElementById('race-encourage-count');
+      this.elBoostMult = document.getElementById('race-boost-mult');
+      this.elLanes = document.getElementById('race-lanes');
+
+      this.elEncouragePanel = document.getElementById('race-encourage-panel');
+      this.elEncourageDesc = document.getElementById('race-encourage-desc');
+      this.btnEncourageYes = document.getElementById('race-encourage-yes');
+      this.btnEncourageNo = document.getElementById('race-encourage-no');
+
+      this.elFinishPanel = document.getElementById('race-finish-panel');
+      this.elPodium = document.getElementById('race-podium');
+      this.elSettlementMsg = document.getElementById('race-settlement-msg');
+      this.elServerSeed = document.getElementById('race-server-seed');
+      this.elClientSeed = document.getElementById('race-client-seed');
+      this.btnRaceAgain = document.getElementById('race-again-btn');
+    }
+
+    bindEvents() {
+      this.elTrackGroup.querySelectorAll('.race-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.trackCond = btn.dataset.track;
+          this.elTrackGroup.querySelectorAll('.race-opt-btn').forEach(b => b.classList.toggle('active', b === btn));
+          SoundFX.chip();
+          this.calculateOdds();
+          this.renderSetup();
+        });
+      });
+
+      this.elDistGroup.querySelectorAll('.race-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.distCond = btn.dataset.dist;
+          this.elDistGroup.querySelectorAll('.race-opt-btn').forEach(b => b.classList.toggle('active', b === btn));
+          SoundFX.chip();
+          this.calculateOdds();
+          this.renderSetup();
+        });
+      });
+
+      this.btnReroll.addEventListener('click', () => {
+        SoundFX.chip();
+        this.calculateOdds();
+        this.renderSetup();
+        showToast('🎲 已重新評估當日賽駒狀態與賠率', 'info');
+      });
+
+      this.btnStartRace.addEventListener('click', () => this.startRace());
+
+      this.btnEncourageYes.addEventListener('click', () => {
+        if (this._encourageResolver) this._encourageResolver(true);
+      });
+      this.btnEncourageNo.addEventListener('click', () => {
+        if (this._encourageResolver) this._encourageResolver(false);
+      });
+
+      this.btnRaceAgain.addEventListener('click', () => this.returnToSetup());
+    }
+
+    calculateOdds() {
+      const track = this.trackCond;
+      const dist = this.distCond;
+
+      let wS = 0.35, wSt = 0.25, wB = 0.2, wC = 0.2;
+      if (dist.includes('短')) {
+        wS = 0.5; wSt = 0.1; wB = 0.3; wC = 0.1;
+      } else if (dist.includes('長')) {
+        wS = 0.2; wSt = 0.5; wB = 0.1; wC = 0.2;
+      }
+
+      const scores = this.horses.map(h => {
+        const s = h.getStat('speed', track, dist);
+        const sta = h.getStat('stamina', track, dist);
+        const bur = h.getStat('burst', track, dist);
+        const con = h.getStat('consistency', track, dist);
+        let score = s * wS + sta * wSt + bur * wB + con * wC;
+        score *= 0.9 + Math.random() * 0.2;
+        return Math.max(1, score);
+      });
+
+      const total = scores.reduce((a, b) => a + b, 0);
+      const houseEdge = 1.15;
+      this.odds = {};
+      this.horses.forEach((h, i) => {
+        const p = scores[i] / total;
+        const fairOdds = p > 0 ? 1.0 / p : 999;
+        this.odds[h.num] = Math.round((fairOdds / houseEdge) * 10) / 10;
+      });
+    }
+
+    renderSetup() {
+      this.elRound.textContent = fmtNum(this.player.raceRound);
+      this.elCondLabel.textContent = `${this.trackCond} / ${this.distCond}`;
+
+      this.elHorseList.innerHTML = '';
+      this.horses.forEach(h => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        const isSel = h.num === this.selectedHorseNum;
+        item.className = `horse-row${isSel ? ' selected' : ''}`;
+        item.innerHTML = `
+          <div class="horse-row-left">
+            <span class="horse-num" style="border-color:${h.color};color:${h.color}">${h.num}</span>
+            <span class="horse-emoji">${h.emoji}</span>
+            <div>
+              <div class="horse-name">${h.name} <span class="muted small">(${h.jockey})</span></div>
+              <div class="horse-tags">${h.personality.slice(0, 2).join('・')}</div>
+            </div>
+          </div>
+          <div class="horse-odds">${this.odds[h.num].toFixed(1)}x</div>
+        `;
+        item.addEventListener('click', () => {
+          this.selectedHorseNum = h.num;
+          SoundFX.chip();
+          this.renderSetup();
+          if (window.innerWidth <= 960 && this.elProfile) {
+            this.elProfile.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+        this.elHorseList.appendChild(item);
+      });
+
+      const sel = this.horses.find(h => h.num === this.selectedHorseNum);
+      if (!sel) {
+        this.elProfile.innerHTML = '<div class="empty-hint">請從左側選擇一匹賽駒查看能力分析與賠率。</div>';
+        this.elBetControls.classList.add('hidden');
+        return;
+      }
+
+      const statMeta = [
+        { key: 'speed', label: '極速' },
+        { key: 'stamina', label: '耐力' },
+        { key: 'burst', label: '爆發' },
+        { key: 'consistency', label: '穩定' }
+      ];
+
+      const barsHtml = statMeta.map(({ key, label }) => {
+        const base = sel.baseStats[key];
+        const eff = sel.getStat(key, this.trackCond, this.distCond);
+        const pct = Math.min(100, Math.round(eff));
+        const boosted = eff > base * 1.05;
+        return `
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">${label}</span>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill ${boosted ? 'boosted' : ''}" style="width:${pct}%"></div>
+            </div>
+            <span class="stat-bar-num">${Math.round(base)} → <strong class="${boosted ? 'green' : ''}">${Math.round(eff)}</strong></span>
+          </div>
+        `;
+      }).join('');
+
+      const advice = [];
+      if (sel.baseStats.speed > 80) advice.push('🏃 前置搶位，利用極速建立優勢。');
+      else if (sel.baseStats.stamina > 80) advice.push('🐢 後上待發，長距離依靠耐力收割。');
+      if (sel.baseStats.burst > 80) advice.push('⚡ 直道衝刺極具威脅，注意時機。');
+      if (sel.baseStats.consistency < 50) advice.push('⚠️ 情緒不穩，可能發揮失常或閃失。');
+      else advice.push('✅ 表現穩定，適合作為單注首選。');
+
+      const storyLines = sel.story.split('|').map(s => `<p>${s.trim()}</p>`).join('');
+
+      this.elProfile.innerHTML = `
+        <div class="profile-head">
+          <div class="profile-title">
+            <span class="profile-emoji">${sel.emoji}</span>
+            <div>
+              <h3>${sel.num}號 ${sel.name}</h3>
+              <div class="muted small">騎師：${sel.jockey} ｜ 偏好：${sel.prefTrack} / ${sel.prefDist}</div>
+            </div>
+          </div>
+          <div class="profile-odds">${this.odds[sel.num].toFixed(1)}x</div>
+        </div>
+        <div class="profile-pills">${sel.personality.map(p => `<span class="pill">${p}</span>`).join('')}</div>
+        <div class="profile-story">${storyLines}</div>
+        <div class="profile-stats">
+          <h4>📊 能力評估 (綠色代表場地/距離加成生效)</h4>
+          ${barsHtml}
+        </div>
+        <div class="profile-advice">
+          <h4>💡 騎師戰術建議</h4>
+          ${advice.map(a => `<p>${a}</p>`).join('')}
+        </div>
+      `;
+
+      this.elBetControls.classList.remove('hidden');
+      this.elSelectedName.textContent = `${sel.num}號 ${sel.emoji} ${sel.name}`;
+      this.elSelectedOdds.textContent = `${this.odds[sel.num].toFixed(1)}x`;
+    }
+
+    async startRace() {
+      if (this.isRacing) return;
+
+      if (this.player.chips + this.player.maxLoanLimit < CONFIG.MIN_BET) {
+        this.hooks.triggerBankrupt();
+        return;
+      }
+
+      const sel = this.horses.find(h => h.num === this.selectedHorseNum);
+      if (!sel) {
+        showToast('請先選擇一匹賽駒！', 'error');
+        return;
+      }
+
+      const bet = Math.floor(Number(this.elBetInput.value));
+      if (!Number.isFinite(bet) || bet < CONFIG.MIN_BET) {
+        showToast(`下注金額至少需要 ${CONFIG.MIN_BET}`, 'error');
+        return;
+      }
+      if (bet > this.player.chips) {
+        showToast('籌碼不足！可透過「財務管理」借款。', 'error');
+        return;
+      }
+
+      this.player.raceRound += 1;
+      this.betAmount = bet;
+      this.player.chips -= bet;
+      this.player.save();
+      this.hooks.updateHud();
+      SoundFX.chip();
+
+      this.isRacing = true;
+      this.playerBoost = 1.0;
+      this.encourageCount = 0;
+      this.horses.forEach(h => h.resetRaceState());
+
+      this.serverSeed = sha256Hex(randomHex(32));
+      this.clientSeed = String(Math.floor(100000 + Math.random() * 900000));
+      this.rng = new SeededRandom(`${this.serverSeed}:${this.clientSeed}:${this.player.raceRound}`);
+
+      this.elSetupStage.classList.add('hidden');
+      this.elTrackStage.classList.remove('hidden');
+      this.elEncouragePanel.classList.add('hidden');
+      this.elFinishPanel.classList.add('hidden');
+
+      this.elRound.textContent = fmtNum(this.player.raceRound);
+      this.elStageSubtitle.textContent = `你的下注：${fmtNum(this.betAmount)} 籌碼在 ${sel.emoji} ${sel.name} (賠率 ${this.odds[sel.num].toFixed(1)}x)`;
+      this.updateBoostBadge();
+      this.renderLanes();
+
+      await sleep(500);
+
+      // 第一階段
+      await this.runStage(0, 33, '第一階段：起跑搶位 (0% → 33%)');
+      await this.askEncourage(sel, '第一階段結束');
+
+      // 第二階段
+      await this.runStage(33, 66, '第二階段：中段拉鋸 (33% → 66%)');
+      await this.askEncourage(sel, '第二階段結束');
+
+      // 第三階段
+      await this.runStage(66, 100, '第三階段：終點衝刺 (66% → 100%)');
+
+      this.finishRace(sel);
+    }
+
+    async runStage(stageStart, stageEnd, title) {
+      this.elStageTitle.textContent = `🏁 ${title}`;
+      const stageDistance = stageEnd - stageStart;
+      const steps = 5;
+
+      for (let s = 0; s < steps; s++) {
+        for (const h of this.horses) {
+          if (h.position >= stageEnd) continue;
+
+          const effSpeed = h.getStat('speed', this.trackCond, this.distCond);
+          const effStamina = h.getStat('stamina', this.trackCond, this.distCond);
+          const effBurst = h.getStat('burst', this.trackCond, this.distCond);
+          const effCons = h.getStat('consistency', this.trackCond, this.distCond);
+
+          h.fatigue += effSpeed / 1800.0;
+          const baseSpeed = effSpeed / 100.0;
+          const staminaLimit = Math.max(1.0, effStamina / 50.0);
+          const staminaFactor = Math.max(0.45, 1.0 - h.fatigue / staminaLimit);
+
+          const consistencyFactor = this.rng.uniform(
+            1.0 - (100 - effCons) / 300.0,
+            1.0 + (effCons - 50) / 500.0
+          );
+
+          let strategy;
+          if (stageStart < 33) {
+            strategy = 1.0 + (effSpeed - 50) / 250.0;
+          } else if (stageStart < 66) {
+            strategy = 1.0 + (effStamina - 50) / 250.0;
+          } else {
+            strategy = 1.0 + (effBurst - 50) / 180.0;
+            if (this.rng.random() < effBurst / 300.0) {
+              strategy *= 1.12;
+              h.momentum = 2;
+            }
+          }
+
+          if (h.momentum > 0) {
+            h.momentum -= 1;
+            strategy *= 1.10;
+          }
+
+          const boost = h.num === this.selectedHorseNum ? this.playerBoost : 1.0;
+          const randomFactor = this.rng.uniform(0.90, 1.10);
+
+          const delta =
+            baseSpeed *
+            staminaFactor *
+            consistencyFactor *
+            strategy *
+            boost *
+            randomFactor *
+            (stageDistance / steps) *
+            0.34;
+
+          h.position = Math.min(stageEnd, h.position + delta);
+        }
+
+        this.renderLanes();
+        await sleep(220);
+      }
+    }
+
+    async askEncourage(playerHorse, stageLabel) {
+      const ranking = [...this.horses].sort((a, b) => b.position - a.position);
+      const rank = ranking.findIndex(h => h.num === playerHorse.num) + 1;
+
+      this.elStageTitle.textContent = `⏸️ ${stageLabel} — 激勵抉擇`;
+      this.elEncourageDesc.textContent = `${playerHorse.emoji} ${playerHorse.name} 目前暫居第 ${rank} 名。要激勵馬匹提升下一階段速度 (+15%～30%，20%機率額外爆發) 嗎？`;
+      this.elEncouragePanel.classList.remove('hidden');
+
+      const shouldBoost = await new Promise(resolve => {
+        this._encourageResolver = resolve;
+      });
+      this._encourageResolver = null;
+      this.elEncouragePanel.classList.add('hidden');
+
+      if (shouldBoost) {
+        const bonus = this.rng.uniform(0.15, 0.30);
+        this.playerBoost *= (1.0 + bonus);
+        this.encourageCount += 1;
+        let msg = `🔥 激勵成功！下段速度 +${(bonus * 100).toFixed(1)}%`;
+
+        if (this.rng.random() < 0.20) {
+          const extra = this.rng.uniform(0.05, 0.10);
+          this.playerBoost *= (1.0 + extra);
+          msg += ` ⚡ 觸發額外爆發再 +${(extra * 100).toFixed(1)}%！`;
+        }
+        SoundFX.boost();
+        showToast(msg, 'success', 2800);
+        this.updateBoostBadge();
+      } else {
+        showToast('➡️ 維持節奏，繼續下一階段', 'info', 1600);
+      }
+      await sleep(350);
+    }
+
+    finishRace(playerHorse) {
+      const sorted = [...this.horses].sort((a, b) => b.position - a.position);
+      sorted.forEach((h, i) => {
+        h.rank = i + 1;
+        h.finished = true;
+      });
+
+      this.elStageTitle.textContent = '🏆 比賽結束！最終衝線排名';
+      this.renderLanes();
+
+      const winner = sorted[0];
+      const won = winner.num === this.selectedHorseNum;
+      let winAmount = 0;
+      let profit = -this.betAmount;
+      let repaid = 0;
+
+      if (won) {
+        winAmount = Math.floor(this.betAmount * this.odds[this.selectedHorseNum]);
+        profit = winAmount - this.betAmount;
+        [, repaid] = this.player.autoRepay(Math.max(0, profit));
+        this.player.chips += winAmount - repaid;
+        SoundFX.win();
+      } else {
+        SoundFX.lose();
+      }
+
+      const interest = this.player.applyLoanInterest();
+      this.player.save();
+      this.hooks.updateHud();
+
+      this.elPodium.innerHTML = sorted.map(h => {
+        const medal = h.rank === 1 ? '🥇' : h.rank === 2 ? '🥈' : h.rank === 3 ? '🥉' : `${h.rank}.`;
+        const isMine = h.num === this.selectedHorseNum;
+        return `
+          <div class="podium-row ${isMine ? 'is-mine' : ''}">
+            <span class="podium-medal">${medal}</span>
+            <span>${h.emoji} <strong>${h.name}</strong> ${isMine ? '<span class="pill pill-gold">你的馬</span>' : ''}</span>
+            <span class="muted">${h.position.toFixed(1)}%</span>
+          </div>
+        `;
+      }).join('');
+
+      const extras = [];
+      if (repaid > 0) extras.push(`自動還債 ${fmtNum(repaid)}`);
+      if (interest > 0) extras.push(`利息 -${fmtNum(interest)}`);
+      const extraStr = extras.length ? ` ｜ ${extras.join(' ｜ ')}` : '';
+
+      if (won) {
+        this.elSettlementMsg.className = 'status-banner tone-win';
+        this.elSettlementMsg.textContent = `🏆 恭喜！${winner.emoji} ${winner.name} 奪冠！獲得 ${fmtNum(winAmount)} (淨利 +${fmtNum(profit)})${extraStr}`;
+      } else {
+        this.elSettlementMsg.className = 'status-banner tone-lose';
+        this.elSettlementMsg.textContent = `😭 冠軍是 ${winner.emoji} ${winner.name}，你的馬獲得第 ${playerHorse.rank} 名，損失本金 ${fmtNum(this.betAmount)}${extraStr}`;
+      }
+
+      this.elServerSeed.textContent = `${this.serverSeed.slice(0, 32)}...`;
+      this.elClientSeed.textContent = this.clientSeed;
+      this.elFinishPanel.classList.remove('hidden');
+      this.isRacing = false;
+
+      if (this.player.isBankrupt) {
+        setTimeout(() => this.hooks.triggerBankrupt(), 900);
+      }
+    }
+
+    updateBoostBadge() {
+      this.elEncourageCount.textContent = String(this.encourageCount);
+      this.elBoostMult.textContent = `${this.playerBoost.toFixed(2)}x`;
+    }
+
+    renderLanes() {
+      const ranking = [...this.horses].sort((a, b) => b.position - a.position);
+      const rankMap = new Map(ranking.map((h, i) => [h.num, i + 1]));
+
+      this.elLanes.innerHTML = '';
+      this.horses.forEach(h => {
+        const pct = Math.min(100, h.position);
+        const isMine = h.num === this.selectedHorseNum;
+        const rank = rankMap.get(h.num);
+
+        const lane = document.createElement('div');
+        lane.className = `race-lane${isMine ? ' mine-lane' : ''}`;
+        lane.innerHTML = `
+          <div class="lane-meta">
+            <span class="lane-rank">#${rank}</span>
+            <span class="lane-horse">${h.emoji} ${h.name}</span>
+            ${isMine ? '<span class="pill pill-gold">你的馬</span>' : ''}
+          </div>
+          <div class="lane-track">
+            <div class="lane-fill" style="width:${pct}%;background:${h.color}"></div>
+            <div class="lane-runner" style="left:calc(${pct}% - 14px)">${h.emoji}</div>
+            <div class="finish-line"></div>
+          </div>
+          <div class="lane-pct">${pct.toFixed(1)}%</div>
+        `;
+        this.elLanes.appendChild(lane);
+      });
+    }
+
+    returnToSetup() {
+      if (this.isRacing) return;
+      this.elTrackStage.classList.add('hidden');
+      this.elSetupStage.classList.remove('hidden');
+      this.calculateOdds();
+      this.renderSetup();
+    }
+  }
+
+  global.Casino.RaceController = RaceController;
+})(window);
+
+
+(function (global) {
+  'use strict';
+
+  const {
+    CONFIG,
+    Player,
+    Deck,
+    SoundFX,
+    fmtNum,
+    showToast,
+    bindQuickChips,
+    BlackjackController,
+    MinesController,
+    RaceController
+  } = global.Casino;
+
+  const player = new Player('玩家');
+  player.load();
+  const deck = new Deck(6);
+
+  let currentView = 'lobby';
+  let bjCtrl = null;
+  let minesCtrl = null;
+  let raceCtrl = null;
+
+  const GAME_NAMES = {
+    lobby: '大廳',
+    blackjack: '21點牌桌',
+    mines: '踩地雷礦區',
+    race: '皇家賽馬場'
+  };
+
+  function isGameBusy() {
+    if (bjCtrl && (bjCtrl.phase === 'PLAY' || bjCtrl.phase === 'DEALER')) {
+      showToast('21點牌局進行中，請先完成本局！', 'error');
+      return true;
+    }
+    if (minesCtrl && minesCtrl.active) {
+      showToast('踩地雷局次進行中，請先兌現或放棄！', 'error');
+      return true;
+    }
+    if (raceCtrl && raceCtrl.isRacing) {
+      showToast('賽馬比賽進行中，請先完成本場賽事！', 'error');
+      return true;
+    }
+    return false;
+  }
+
+  function switchView(name) {
+    if (name === currentView) return;
+    if (currentView !== 'lobby' && isGameBusy()) return;
+
+    currentView = name;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const target = document.getElementById(`view-${name}`);
+    if (target) target.classList.add('active');
+
+    const badge = document.getElementById('current-game-badge');
+    if (badge) badge.textContent = GAME_NAMES[name] || '大廳';
+
+    updateHud();
+  }
+
+  function updateHud() {
+    const elChips = document.getElementById('hud-chips');
+    const elDebt = document.getElementById('hud-debt');
+    const elInterest = document.getElementById('hud-interest');
+    const elNet = document.getElementById('hud-networth');
+    const elLimit = document.getElementById('hud-loan-limit');
+
+    elChips.textContent = fmtNum(player.chips);
+    elDebt.textContent = fmtNum(player.debt);
+    elDebt.className = `stat-val ${player.debt > 0 ? 'red' : 'green'}`;
+
+    elInterest.textContent = fmtNum(player.nextInterest);
+    elInterest.className = `stat-val ${player.nextInterest > 0 ? 'gold' : ''}`;
+
+    elNet.textContent = fmtNum(player.netWorth);
+    elNet.className = `stat-val ${player.netWorth >= 0 ? 'green' : 'red'}`;
+
+    elLimit.textContent = fmtNum(player.maxLoanLimit);
+
+    const elBorrowed = document.getElementById('lobby-borrowed');
+    const elRepaid = document.getElementById('lobby-repaid');
+    if (elBorrowed) elBorrowed.textContent = fmtNum(player.totalBorrowed);
+    if (elRepaid) elRepaid.textContent = fmtNum(player.totalRepaid);
+
+    // 同步財務 Modal 數值
+    const finChips = document.getElementById('fin-chips');
+    if (finChips) {
+      finChips.textContent = fmtNum(player.chips);
+      document.getElementById('fin-debt').textContent = fmtNum(player.debt);
+      document.getElementById('fin-limit').textContent = fmtNum(player.maxLoanLimit);
+    }
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  }
+
+  function showFinalModal(isBankrupt = false) {
+    const title = document.getElementById('final-title');
+    const verdict = document.getElementById('final-verdict');
+    const continueBtn = document.getElementById('final-continue-btn');
+    const closeX = document.getElementById('final-close-x');
+
+    document.getElementById('final-chips').textContent = fmtNum(player.chips);
+    document.getElementById('final-debt').textContent = fmtNum(player.debt);
+    document.getElementById('final-networth').textContent = fmtNum(player.netWorth);
+    document.getElementById('final-borrow-repay').textContent = `${fmtNum(player.totalBorrowed)} / ${fmtNum(player.totalRepaid)}`;
+
+    if (isBankrupt) {
+      title.textContent = '💀 徹底破產';
+      verdict.className = 'status-banner tone-lose';
+      verdict.textContent = '籌碼與可貸額度皆已低於最低下注門檻，無法繼續下注！請重新開局。';
+      continueBtn.classList.add('hidden');
+      closeX.classList.add('hidden');
+    } else {
+      title.textContent = '📊 最終帳單';
+      continueBtn.classList.remove('hidden');
+      closeX.classList.remove('hidden');
+      if (player.netWorth > CONFIG.INITIAL_CHIPS) {
+        verdict.className = 'status-banner tone-win';
+        verdict.textContent = `🎉 賺錢離場！淨資產比初始多了 +${fmtNum(player.netWorth - CONFIG.INITIAL_CHIPS)}！`;
+      } else if (player.netWorth > 0) {
+        verdict.className = 'status-banner tone-warn';
+        verdict.textContent = '😅 保本離場，尚保有部分資金。';
+      } else {
+        verdict.className = 'status-banner tone-lose';
+        verdict.textContent = '💀 虧損離場，負債超過持有籌碼。';
+      }
+    }
+
+    openModal('modal-final');
+  }
+
+  function resetAllGames() {
+    player.reset();
+    if (bjCtrl) bjCtrl.resetForNextBet();
+    if (minesCtrl) {
+      minesCtrl.active = false;
+      minesCtrl.gameOver = false;
+      minesCtrl.setBanner('');
+      minesCtrl.elVerifyBox.classList.add('hidden');
+      minesCtrl.syncSettings();
+    }
+    if (raceCtrl) {
+      raceCtrl.isRacing = false;
+      raceCtrl.returnToSetup();
+    }
+    updateHud();
+    switchView('lobby');
+    closeModal('modal-final');
+    showToast('🔄 已重置存檔，重新發放 1,000 籌碼！', 'success');
+  }
+
+  function init() {
+    const hooks = {
+      updateHud,
+      triggerBankrupt: () => {
+        SoundFX.lose();
+        showFinalModal(true);
+      }
+    };
+
+    bjCtrl = new BlackjackController(player, deck, hooks);
+    minesCtrl = new MinesController(player, hooks);
+    raceCtrl = new RaceController(player, hooks);
+
+    bindQuickChips(player);
+    updateHud();
+
+    // 導航事件
+    document.getElementById('btn-home').addEventListener('click', () => switchView('lobby'));
+    document.querySelectorAll('.back-lobby-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView('lobby'));
+    });
+
+    document.querySelectorAll('[data-goto]').forEach(el => {
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        const target = el.dataset.goto;
+        if (target) {
+          SoundFX.chip();
+          switchView(target);
+        }
+      });
+    });
+
+    // 音效開關
+    const btnSound = document.getElementById('btn-sound');
+    btnSound.addEventListener('click', () => {
+      SoundFX.enabled = !SoundFX.enabled;
+      btnSound.textContent = SoundFX.enabled ? '🔊' : '🔇';
+      showToast(SoundFX.enabled ? '音效已開啟' : '音效已靜音', 'info', 1400);
+    });
+
+    // 財務管理 Modal
+    document.getElementById('btn-finance').addEventListener('click', () => {
+      updateHud();
+      openModal('modal-finance');
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop && backdrop.id !== 'modal-final') {
+          backdrop.classList.add('hidden');
+        }
+      });
+    });
+
+    // 借款 / 還款按鈕
+    document.getElementById('fin-loan-btn').addEventListener('click', () => {
+      const inp = document.getElementById('fin-loan-input');
+      const [ok, msg] = player.requestLoan(inp.value);
+      if (ok) {
+        SoundFX.chip();
+        inp.value = '';
+        updateHud();
+      }
+      showToast(msg, ok ? 'success' : 'error');
+    });
+
+    document.getElementById('fin-loan-max-btn').addEventListener('click', () => {
+      const lim = player.maxLoanLimit;
+      if (lim <= 0) {
+        showToast('目前已無可貸額度', 'error');
+        return;
+      }
+      const [ok, msg] = player.requestLoan(lim);
+      if (ok) SoundFX.chip();
+      updateHud();
+      showToast(msg, ok ? 'success' : 'error');
+    });
+
+    document.getElementById('fin-repay-btn').addEventListener('click', () => {
+      const inp = document.getElementById('fin-repay-input');
+      const [ok, msg] = player.repayDebt(inp.value);
+      if (ok) {
+        SoundFX.chip();
+        inp.value = '';
+        updateHud();
+      }
+      showToast(msg, ok ? 'success' : 'error');
+    });
+
+    document.getElementById('fin-repay-all-btn').addEventListener('click', () => {
+      if (player.debt <= 0) {
+        showToast('目前無債務', 'info');
+        return;
+      }
+      const amt = Math.min(player.debt, player.chips);
+      const [ok, msg] = player.repayDebt(amt);
+      if (ok) SoundFX.chip();
+      updateHud();
+      showToast(msg, ok ? 'success' : 'error');
+    });
+
+    // 結算離場 & 重置
+    document.getElementById('btn-cashout-exit').addEventListener('click', () => {
+      showFinalModal(player.isBankrupt);
+    });
+    document.getElementById('final-continue-btn').addEventListener('click', () => closeModal('modal-final'));
+    document.getElementById('final-restart-btn').addEventListener('click', resetAllGames);
+    document.getElementById('btn-reset-save').addEventListener('click', resetAllGames);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})(window);
+
+  </script>
+</body>
+</html>
